@@ -170,7 +170,7 @@ for (const dir of ["img", "fonts"])
         (name.startsWith("favicon-") && name.endsWith(".png")) ||
         name.endsWith("-LICENSE.txt") ||
         name === "og-image.jpg" ||
-        name === "logo-print.png" ||
+        name === "logo-print.svg" ||
         name === "email-logo.png" ||
         name === "icons.svg" ||
         /^carrier-[a-z-]+\.svg$/.test(name)
@@ -183,7 +183,7 @@ for (const dir of ["img", "fonts"])
     );
   }
 for (const name of await fs.readdir(path.join(root, "assets/img/pikto")))
-  if (name.endsWith(".png"))
+  if (name.endsWith(".svg"))
     await write(
       `assets/img/pikto/${name}`,
       await fs.readFile(path.join(root, "assets/img/pikto", name)),

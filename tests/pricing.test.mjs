@@ -192,7 +192,7 @@ test("round label includes the EN 15494 pictograms unless switched off", async (
   const base = { name: "Test", grams: 180, contains: "Limonene" };
   assert.equal(EN15494_ICONS.length, 5);
   assert.match(labelHtml(base), /nikdy nenechávejte bez dozoru/);
-  assert.match(labelHtml(base), /\/assets\/img\/pikto\/odstup-10cm\.png/);
+  assert.match(labelHtml(base), /\/assets\/img\/pikto\/odstup-10cm\.svg/);
   assert.ok(!labelHtml({ ...base, icons: false }).includes("label-icon"));
   assert.ok(!labelHtml(base).includes("style="));
 });

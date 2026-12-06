@@ -6,7 +6,7 @@ Poslední hromadné nasazení: 18. 11. 2026 (Dílnička: 6 nových vůní ze Sis
 
 Čeká na nasazení:
 
-- (nic)
+- Etikety: logo a bezpečnostní piktogramy převedené na vektory (SVG) — tisknou se plně černé jako text, už ne „jako by docházel toner“. PNG zůstávají jen jako předloha.
 
 Ke kontrole majitelkou:
 
