@@ -2,11 +2,11 @@
 
 Změny se sbírají v `claude/relaxed-pascal-yq0b8i` a nasadí se najednou (jeden build v Cloudflare), až to majitelka odsouhlasí. Po nasazení se seznam vymaže.
 
-Poslední hromadné nasazení: 10. 12. 2026 (etiketa na dno: text svisle vycentrovaný).
+Poslední hromadné nasazení: 10. 12. 2026 (etikety na dno: samostatná mezera mezi řadami).
 
 Čeká na nasazení:
 
-- Dílnička → Nastavení tisku etiket na dno: nová samostatná „Mezera mezi řadami“ (dřív jedna mezera pro řady i sloupce), aby šly doladit spodní řady archu.
+- (nic)
 
 Ke kontrole majitelkou:
 
