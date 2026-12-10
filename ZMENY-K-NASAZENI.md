@@ -6,7 +6,7 @@ Poslední hromadné nasazení: 10. 12. 2026 (etiketa na dno: text svisle vycentr
 
 Čeká na nasazení:
 
-- (nic)
+- Dílnička → Nastavení tisku etiket na dno: nová samostatná „Mezera mezi řadami“ (dřív jedna mezera pro řady i sloupce), aby šly doladit spodní řady archu.
 
 Ke kontrole majitelkou:
 

@@ -549,6 +549,11 @@ export async function saveLabelSettings(db, request) {
     margin_top: num("margin_top", 0, 60),
     margin_left: num("margin_left", 0, 60),
     gap: num("gap", 0, 30),
+    // Sheets often have a different gap between rows than between labels in a row.
+    gap_rows:
+      data.gap_rows === undefined || data.gap_rows === ""
+        ? num("gap", 0, 30)
+        : num("gap_rows", 0, 30),
     icons: data.icons === true || data.icons === "on",
     clp: data.clp === true || data.clp === "on",
   };

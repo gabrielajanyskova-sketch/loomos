@@ -548,7 +548,8 @@ function renderLabels() {
         <label>Řad na stránce<input name="rows" type="number" min="1" max="15" value="${l.rows}"></label>
         <label>Okraj nahoře (mm)<input name="margin_top" type="number" min="0" max="60" step="0.5" value="${l.margin_top}"></label>
         <label>Okraj vlevo (mm)<input name="margin_left" type="number" min="0" max="60" step="0.5" value="${l.margin_left}"></label>
-        <label>Mezera mezi kroužky (mm)<input name="gap" type="number" min="0" max="30" step="0.5" value="${l.gap}"></label>
+        <label>Mezera mezi kroužky v řadě (mm)<input name="gap" type="number" min="0" max="30" step="0.5" value="${l.gap}"></label>
+        <label>Mezera mezi řadami (mm)<input name="gap_rows" type="number" min="0" max="30" step="0.5" value="${l.gap_rows ?? l.gap}"></label>
         <label class="check wide"><input type="checkbox" name="clp" ${l.clp !== false ? "checked" : ""}>Hlídat pravidla CLP pro vzhled etiket (od 2028: písmo aspoň 6,6 pt, řádkování 120 %)</label>
         <label class="check wide"><input type="checkbox" name="icons" ${l.icons !== false ? "checked" : ""}>Tisknout bezpečnostní piktogramy (ČSN EN 15494)</label>
         <div class="workshop-actions"><button class="inline-button">Uložit nastavení</button></div>
@@ -586,7 +587,7 @@ async function printSheets(pages) {
     labels.forEach((el, i) => {
       if (round) sizeLabel(el, data.label);
       el.style.left = `${layout.margin_left + (i % layout.columns) * (width + layout.gap)}mm`;
-      el.style.top = `${layout.margin_top + Math.floor(i / layout.columns) * (height + layout.gap)}mm`;
+      el.style.top = `${layout.margin_top + Math.floor(i / layout.columns) * (height + (layout.gap_rows ?? layout.gap))}mm`;
     });
   });
   // Wait until every pictogram and logo is loaded and decoded, otherwise the print dialog
@@ -635,17 +636,20 @@ async function printSheets(pages) {
 function cutLines(pageEl, layout, width, height, count) {
   const columns = Math.min(layout.columns, count);
   const rows = Math.ceil(count / layout.columns);
-  const edges = (start, size, n) => [
+  const edges = (start, size, n, gap) => [
     ...new Set(
       Array.from({ length: n }, (_, i) => {
-        const from = start + i * (size + layout.gap);
+        const from = start + i * (size + gap);
         return [from, from + size].map((x) => Math.round(x * 100) / 100);
       }).flat(),
     ),
   ];
   for (const [axis, positions] of [
-    ["v", edges(layout.margin_left, width, columns)],
-    ["h", edges(layout.margin_top, height, rows)],
+    ["v", edges(layout.margin_left, width, columns, layout.gap)],
+    [
+      "h",
+      edges(layout.margin_top, height, rows, layout.gap_rows ?? layout.gap),
+    ],
   ])
     for (const at of positions) {
       const line = document.createElement("span");
