@@ -2,11 +2,11 @@
 
 Změny se sbírají v `claude/relaxed-pascal-yq0b8i` a nasadí se najednou (jeden build v Cloudflare), až to majitelka odsouhlasí. Po nasazení se seznam vymaže.
 
-Poslední hromadné nasazení: 6. 12. 2026 (etikety: logo a piktogramy jako vektory).
+Poslední hromadné nasazení: 10. 12. 2026 (etiketa na dno: text svisle vycentrovaný).
 
 Čeká na nasazení:
 
-- Etiketa na dno: text se svisle vycentruje v kolečku (stejný odstup nahoře i dole), takže se horní řádek neuřízne a krátká etiketa není nalepená nahoře.
+- (nic)
 
 Ke kontrole majitelkou:
 
