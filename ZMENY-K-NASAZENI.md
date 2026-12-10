@@ -6,7 +6,7 @@ Poslední hromadné nasazení: 6. 12. 2026 (etikety: logo a piktogramy jako vekt
 
 Čeká na nasazení:
 
-- (nic)
+- Etiketa na dno: text se svisle vycentruje v kolečku (stejný odstup nahoře i dole), takže se horní řádek neuřízne a krátká etiketa není nalepená nahoře.
 
 Ke kontrole majitelkou:
 

@@ -96,6 +96,8 @@ export function sizeLabel(el, { diameter, font }) {
  * Returns {fits, dropped}.
  */
 export function fitLabel(el, settings, reserveMm = 1) {
+  const first = el.querySelector(".label-text p");
+  if (first) first.style.paddingTop = "";
   // Measured in a slightly smaller circle: print renders text a hair wider than the screen.
   const check = () => {
     sizeLabel(el, { ...settings, diameter: settings.diameter - reserveMm });
@@ -103,12 +105,46 @@ export function fitLabel(el, settings, reserveMm = 1) {
     sizeLabel(el, settings);
     return !over;
   };
-  if (check()) return { fits: true, dropped: false };
+  if (check()) {
+    centerLabel(el, check);
+    return { fits: true, dropped: false };
+  }
   const tip = el.querySelector(".label-safety");
   if (!tip || !el.querySelector(".label-icons"))
     return { fits: false, dropped: false };
   tip.remove();
-  return { fits: check(), dropped: true };
+  const fits = check();
+  if (fits) centerLabel(el, check);
+  return { fits, dropped: true };
+}
+/**
+ * Moves the text down so the gap above it equals the gap below it. Text starting right at the
+ * narrow top of the circle gets cut when the printer shifts the sheet a little, and a short
+ * label would otherwise sit at the top with empty space underneath. In a circle the lines get
+ * wider lower down, so the balance is found in a few steps; it never makes the text overflow.
+ */
+export function centerLabel(el, fits = () => !overflows(el)) {
+  const text = el.querySelector(".label-text");
+  const paragraphs = text?.querySelectorAll("p");
+  if (!paragraphs?.length) return;
+  const first = paragraphs[0];
+  const last = paragraphs[paragraphs.length - 1];
+  first.style.paddingTop = "";
+  const minimum = parseFloat(getComputedStyle(first).paddingTop) || 0;
+  const bottomGap = () =>
+    text.clientHeight - (last.offsetTop + last.offsetHeight);
+  let pad = minimum;
+  for (let i = 0; i < 8; i++) {
+    const next = Math.max(minimum, (pad + bottomGap()) / 2);
+    if (Math.abs(next - pad) < 0.5) break;
+    pad = next;
+    first.style.paddingTop = `${pad}px`;
+  }
+  // Never trade fitting for looks: step back up until everything fits again.
+  while (pad > minimum && !fits()) {
+    pad = Math.max(minimum, pad - 2);
+    first.style.paddingTop = `${pad}px`;
+  }
 }
 /** True when the text does not fit inside the circle. */
 export const overflows = (el) => {
