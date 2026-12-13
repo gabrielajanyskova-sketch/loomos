@@ -10,6 +10,7 @@ import {
   text,
 } from "./http.js";
 import { now } from "./db.js";
+import { assertAvailableColors } from "./keychain.js";
 import { limit, randomToken, readSession } from "./auth.js";
 import { publicCatalog, resolveItems, stockMap } from "./catalog.js";
 import { logOrder } from "./heureka.js";
@@ -260,6 +261,7 @@ export async function createOrder(db, request, env, ctx) {
 
   const member = await currentCustomer(db, request);
   const lines = resolveItems(data.items, await publicCatalog(db));
+  await assertAvailableColors(db, lines);
   const code = await loadCode(db, data.code);
   const pricing = priceCart({ lines, member: Boolean(member), code, shipping });
   if (pricing.codeError) fail(400, pricing.codeError);
@@ -283,6 +285,7 @@ export async function createOrder(db, request, env, ctx) {
     items: priced.map((l) => ({
       id: l.id,
       variant: l.variant,
+      ...(l.config ? { config: l.config } : {}),
       name: l.name,
       price: l.originalUnit,
       unit: l.unit,

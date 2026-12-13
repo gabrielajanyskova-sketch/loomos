@@ -1,3 +1,4 @@
+import { COLORS, OFFERED_COLOR_IDS } from "./keychain-config.mjs";
 import { ORDER_STATUS } from "./orders.mjs";
 import { builtinPhotos, thumbSrc } from "./ui.mjs";
 import { SUNCATCHER_THEMES } from "./catalog.mjs";
@@ -168,7 +169,7 @@ function orderDetail(number) {
               ? '<p class="notice">Pro automatické zakládání zásilek nastavte v Cloudflare PACKETA_API_PASSWORD.</p>'
               : '<form id="packet-form" class="inline-form"><label>Hmotnost (kg)<input name="weight" type="number" min="0.01" max="15" step="0.01" required></label><button class="button">Vytvořit zásilku v Zásilkovně</button></form>';
   $("#admin-content").innerHTML =
-    `<button id="back" class="text-link">← Zpět na objednávky</button><section class="panel"><h2>Objednávka ${esc(o.number)}</h2>${o.test ? '<p class="notice">Zkušební objednávka.</p>' : ""}${o.withdrawal ? `<p class="notice error">Zákazník odstoupil od smlouvy ${date(o.withdrawal.at)}${o.withdrawal.items ? ` — ${esc(o.withdrawal.items)}` : " — celá objednávka"}${o.withdrawal.reason ? `. Důvod: ${esc(o.withdrawal.reason)}` : ""}.</p>` : ""}<div class="order-actions">${o.invoice ? `<a class="button" href="/api/admin/invoice?order=${encodeURIComponent(o.number)}" target="_blank" rel="noopener">Faktura ${esc(o.invoice)} (PDF)</a>` : o.status !== "zrusena" ? '<button type="button" class="inline-button" id="issue-invoice">Vystavit fakturu</button><small class="muted">Faktura se vystaví a pošle sama při změně na „Zaplaceno“.</small>' : ""}<button type="button" class="inline-button danger" id="delete-order">Smazat objednávku</button></div><div class="detail-columns"><div><h3>Zákazník</h3><p>${esc(o.customer.name)}${o.registered ? " (registrovaný)" : ""}<br><a href="mailto:${esc(o.customer.email)}">${esc(o.customer.email)}</a><br>${esc(o.customer.phone)}</p><h3>Doprava</h3><p>${esc(shippingSummary(o))}${o.packeta_point_id ? ` <small>(ID ${esc(o.packeta_point_id)})</small>` : ""}</p>${o.balikovna ? `<p class="muted">Adresa na štítek (Česká pošta):<br>${esc(o.customer.name)}<br>BALÍKOVNA<br>${esc(o.balikovna.zip)} ${esc(o.balikovna.name)}<br><small>ID Balíkovny ${esc(o.balikovna.id)}</small></p>` : ""}<h3>Poznámka</h3><p>${esc(o.note || "—")}</p></div><div><h3>Položky</h3><div class="table-wrap"><table><tbody>${o.items.map((i) => `<tr><td>${i.qty}× ${esc(i.name)}</td><td>${money(i.total)}</td></tr>`).join("")}${p.memberSavings ? `<tr><td>Sleva s účtem 5 %</td><td>−${money(p.memberSavings)}</td></tr>` : ""}${p.codeDiscount ? `<tr><td>Kód ${esc(p.code)}</td><td>−${money(p.codeDiscount)}</td></tr>` : ""}<tr><td>Doprava</td><td>${money(p.shippingPrice)}</td></tr><tr><td><strong>Celkem (VS ${esc(o.number)})</strong></td><td><strong>${money(p.total)}</strong></td></tr></tbody></table></div><p class="muted">Vytvořeno ${date(o.created)} · <a href="/objednavka.html?t=${esc(o.token)}" target="_blank" rel="noopener">stránka pro zákazníka</a></p></div></div>${packeta}<form id="status-form" class="inline-form"><label>Stav objednávky<select name="status" ${o.status === "zrusena" ? "disabled" : ""}>${Object.entries(
+    `<button id="back" class="text-link">← Zpět na objednávky</button><section class="panel"><h2>Objednávka ${esc(o.number)}</h2>${o.test ? '<p class="notice">Zkušební objednávka.</p>' : ""}${o.withdrawal ? `<p class="notice error">Zákazník odstoupil od smlouvy ${date(o.withdrawal.at)}${o.withdrawal.items ? ` — ${esc(o.withdrawal.items)}` : " — celá objednávka"}${o.withdrawal.reason ? `. Důvod: ${esc(o.withdrawal.reason)}` : ""}.</p>` : ""}<div class="order-actions">${o.invoice ? `<a class="button" href="/api/admin/invoice?order=${encodeURIComponent(o.number)}" target="_blank" rel="noopener">Faktura ${esc(o.invoice)} (PDF)</a>` : o.status !== "zrusena" ? '<button type="button" class="inline-button" id="issue-invoice">Vystavit fakturu</button><small class="muted">Faktura se vystaví a pošle sama při změně na „Zaplaceno“.</small>' : ""}<button type="button" class="inline-button danger" id="delete-order">Smazat objednávku</button></div><div class="detail-columns"><div><h3>Zákazník</h3><p>${esc(o.customer.name)}${o.registered ? " (registrovaný)" : ""}<br><a href="mailto:${esc(o.customer.email)}">${esc(o.customer.email)}</a><br>${esc(o.customer.phone)}</p><h3>Doprava</h3><p>${esc(shippingSummary(o))}${o.packeta_point_id ? ` <small>(ID ${esc(o.packeta_point_id)})</small>` : ""}</p>${o.balikovna ? `<p class="muted">Adresa na štítek (Česká pošta):<br>${esc(o.customer.name)}<br>BALÍKOVNA<br>${esc(o.balikovna.zip)} ${esc(o.balikovna.name)}<br><small>ID Balíkovny ${esc(o.balikovna.id)}</small></p>` : ""}<h3>Poznámka</h3><p>${esc(o.note || "—")}</p></div><div><h3>Položky</h3><div class="table-wrap"><table><tbody>${o.items.map((i) => `<tr><td>${i.qty}× ${esc(i.name)}${i.config ? `<br><button type="button" class="inline-button" data-keychain-export="${o.items.indexOf(i)}">3MF + STL</button>` : ""}</td><td>${money(i.total)}</td></tr>`).join("")}${p.memberSavings ? `<tr><td>Sleva s účtem 5 %</td><td>−${money(p.memberSavings)}</td></tr>` : ""}${p.codeDiscount ? `<tr><td>Kód ${esc(p.code)}</td><td>−${money(p.codeDiscount)}</td></tr>` : ""}<tr><td>Doprava</td><td>${money(p.shippingPrice)}</td></tr><tr><td><strong>Celkem (VS ${esc(o.number)})</strong></td><td><strong>${money(p.total)}</strong></td></tr></tbody></table></div><p class="muted">Vytvořeno ${date(o.created)} · <a href="/objednavka.html?t=${esc(o.token)}" target="_blank" rel="noopener">stránka pro zákazníka</a></p></div></div>${packeta}<form id="status-form" class="inline-form"><label>Stav objednávky<select name="status" ${o.status === "zrusena" ? "disabled" : ""}>${Object.entries(
       ORDER_STATUS,
     )
       .map(
@@ -178,6 +179,38 @@ function orderDetail(number) {
       .join(
         "",
       )}</select></label><label>Sledovací číslo zásilky<input name="tracking" maxlength="40" value="${esc(o.tracking || "")}" placeholder="${esc(o.packeta?.barcode || "např. Z 123 456 7890")}"></label><label class="wide">Vzkaz pro zákazníka (nepovinné, uvidí ho v e-mailu i u objednávky)<textarea name="note" rows="2" maxlength="500" placeholder="např. Svíčky jsme zabalili s malým dárkem."></textarea></label><label class="check"><input type="checkbox" name="notify" checked>Poslat zákazníkovi e-mail</label><button class="button" ${o.status === "zrusena" ? "disabled" : ""}>Uložit stav</button></form><p class="muted">Zrušení vrátí zboží zpět na sklad. Při změně na „Zaplaceno“ dostane zákazník potvrzení o přijetí platby.</p>${o.history?.length ? `<h3>Historie</h3><ul class="history">${o.history.map((h) => `<li>${date(h.at)} — ${esc(ORDER_STATUS[h.status] || h.status)}${h.note ? `<br><small>Vzkaz: ${esc(h.note)}</small>` : ""}</li>`).join("")}</ul>` : ""}</section>`;
+  $("#admin-content")
+    .querySelectorAll("[data-keychain-export]")
+    .forEach((button) =>
+      button.addEventListener("click", () =>
+        guard(async () => {
+          const { makeGeometry, meshes, loadFont, export3mf, exportStl } =
+            await import("./keychain-mesh.mjs");
+          const { zipSync } = await import("fflate");
+          const config = o.items[Number(button.dataset.keychainExport)].config;
+          const geometry = makeGeometry(config, await loadFont(config.font)),
+            parts = meshes(geometry);
+          const files = {
+            "klicenka.3mf": export3mf(geometry, parts),
+            "podklad.stl": exportStl(parts.base),
+            "napis.stl": exportStl(parts.letters),
+          };
+          try {
+            files["klicenka.stl"] = exportStl(parts.whole);
+          } catch {
+            /* Separate closed colour meshes and 3MF are available. */
+          }
+          const url = URL.createObjectURL(
+            new Blob([zipSync(files)], { type: "application/zip" }),
+          );
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `loomos-${o.number}-${Number(button.dataset.keychainExport) + 1}.zip`;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 15000);
+        }),
+      ),
+    );
   $("#back").onclick = () => show("orders");
   $("#issue-invoice")?.addEventListener("click", () =>
     guard(async () => {
@@ -254,6 +287,30 @@ async function renderStock(el) {
       (w) => w.product_id === r.product_id && w.variant_id === r.variant_id,
     )?.count || 0;
   el.innerHTML = `<div class="admin-toolbar"><h2>Sklad a ceny</h2>${categoryTabs(category)}</div><p class="muted">Ceny v Kč můžete měnit přímo zde. Prázdná běžná cena znamená, že produkt nelze objednat. Prázdný sklad se nehlídá, 0 znamená vyprodáno. Prázdná zlevněná cena ukončí slevu.</p><p class="muted">Nejnižší cenu za 30 dní před začátkem slevy počítám z historie. Dokud není úplných 30 dní záznamů, při první slevě vyplňte ověřenou nejnižší cenu za předchozích 30 dní. Nejde o libovolnou původní cenu. Při postupném zlevňování v jedné akci se reference zachová.</p><div class="table-wrap"><table class="stock-price-table"><thead><tr><th>Produkt</th><th>Běžná cena Kč</th><th>Zlevněná cena Kč</th><th>Nejnižší cena před slevou Kč</th><th>Kusů skladem</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr data-revision="${r.revision}" class="${r.quantity === 0 ? "sold-out" : r.quantity !== null && r.quantity <= 2 ? "low" : ""}"><td>${esc(r.name)}${r.active ? "" : ' <small class="muted">(není v e-shopu)</small>'}<br><small>Aktuálně: ${money(r.price)}</small>${waitingFor(r) ? `<br><small class="status-label">Hlídá ${waitingFor(r)}× — po naskladnění dostanou e-mail</small>` : ""}</td><td><input class="regular-price-input" type="number" min="1" max="100000" step="1" value="${r.regular_price ?? ""}" placeholder="neprodává se" aria-label="Běžná cena ${esc(r.name)}"></td><td><input class="sale-price-input" type="number" min="1" max="100000" step="1" value="${r.sale_price ?? ""}" placeholder="bez slevy" aria-label="Zlevněná cena ${esc(r.name)}"></td><td><input class="reference-price-input" type="number" min="1" max="100000" step="1" value="${r.lowest_30 ?? ""}" placeholder="při neúplné historii" aria-label="Ověřená nejnižší cena za 30 dní ${esc(r.name)}"><small>Historie od ${unixToDay(r.tracked_since)}</small></td><td><input class="stock-input" type="number" min="0" max="100000" step="1" value="${r.quantity ?? ""}" placeholder="nehlídá se" data-product="${esc(r.product_id)}" data-variant="${esc(r.variant_id)}" aria-label="Počet kusů ${esc(r.name)}"></td><td><button class="inline-button" data-save-stock>Uložit</button></td></tr>`).join("")}</tbody></table></div><div class="stock-save-all"><button type="button" class="button" data-save-all-stock disabled>Uložit všechny změny</button><span class="muted" data-save-all-note>Upravte libovolné řádky a uložte je najednou.</span></div>`;
+  if (category === "3d-tisk") {
+    const { available } = await api("keychain-colors");
+    const panel = document.createElement("section");
+    panel.className = "panel";
+    panel.innerHTML = `<h3>Filamenty pro klíčenky</h3><p class="muted">Zaškrtnuté barvy jsou v konfigurátoru dostupné. Pro dočasně vyprodanou barvu zrušte zaškrtnutí.</p><form id="keychain-color-form"><div class="kc-admin-palette">${OFFERED_COLOR_IDS.map((id) => `<label><input type="checkbox" name="color" value="${id}" ${available.includes(id) ? "checked" : ""}><span class="kc-chip kc-${id}" aria-hidden="true"></span>${esc(COLORS[id][0])}</label>`).join("")}</div><button class="button" type="submit">Uložit dostupnost barev</button></form>`;
+    el.append(panel);
+    panel.querySelector("form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector("button");
+      if (button.disabled) return;
+      button.disabled = true;
+      guard(async () => {
+        try {
+          await api("keychain-colors", {
+            available: new FormData(form).getAll("color"),
+          });
+          status("Dostupnost filamentů je uložená.");
+        } finally {
+          button.disabled = false;
+        }
+      });
+    });
+  }
 }
 function stockPayload(row) {
   const input = $(".stock-input", row);

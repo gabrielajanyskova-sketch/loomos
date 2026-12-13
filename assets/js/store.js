@@ -1,3 +1,4 @@
+import { KEYCHAIN_ID, keychainKey, keychainLine } from "./keychain-config.mjs";
 import { faqs, packeta } from "./site.mjs";
 import {
   money,
@@ -117,7 +118,10 @@ const updateCount = () =>
   document.querySelectorAll(".cart-count").forEach((el) => {
     el.textContent = cart.reduce((s, i) => s + i.qty, 0);
   });
-const lineKey = (i) => i.id + "::" + (i.variant ?? "mala");
+const lineKey = (i) =>
+  i.id === KEYCHAIN_ID
+    ? keychainKey(i.config)
+    : i.id + "::" + (i.variant ?? "mala");
 const variantOf = (p, id) =>
   p.variants?.find((v) => v.id === (id || "mala")) || null;
 const stockOf = (p, variantId) => {
@@ -127,6 +131,7 @@ const stockOf = (p, variantId) => {
 function lines() {
   return cart
     .map((i) => {
+      if (i.id === KEYCHAIN_ID) return keychainLine(i);
       const p = products.find((p) => p.id === i.id);
       if (!p) return null;
       const v = variantOf(p, i.variant);
@@ -673,7 +678,7 @@ function renderCart() {
   el.innerHTML = `<div class="cart-layout"><section aria-label="Položky košíku">${t.lines
     .map(
       (l) =>
-        `<article class="cart-item"><a href="/produkty/${encodeURIComponent(l.id)}.html">${((src) => (src ? `<img class="cart-thumb" src="${esc(src)}" width="90" height="105" loading="lazy" decoding="async" alt="${esc(l.name)}">` : '<span class="cart-thumb rainbow-fill" aria-hidden="true"></span>'))(thumbSrc(products.find((p) => p.id === l.id) || {}))}</a><div><h3><a href="/produkty/${encodeURIComponent(l.id)}.html">${esc(l.name)}</a></h3><p>${money(l.unit)} / ks${l.unit !== l.listUnit ? ` <s>${money(l.listUnit)}</s>` : ""}</p>${l.bulk && l.bulkCount < l.bulk.min_qty ? `<p class="bulk-note">Od ${l.bulk.min_qty} ks (motivy lze kombinovat) jen ${money(l.bulk.price)} / ks — přidejte ještě ${l.bulk.min_qty - l.bulkCount} ks.</p>` : l.bulk ? `<p class="bulk-note">Množstevní cena ${money(l.bulk.price)} / ks ✓</p>` : ""}<div class="quantity"><button data-qty="${esc(l.key)}" data-delta="-1" aria-label="Ubrat ${esc(l.name)}" ${l.qty === 1 ? "disabled" : ""}>−</button><output>${l.qty}</output><button data-qty="${esc(l.key)}" data-delta="1" aria-label="Přidat ${esc(l.name)}" ${l.qty === MAX_QTY ? "disabled" : ""}>＋</button></div></div><div><span class="price">${money(l.total)}</span>${l.total !== l.listUnit * l.qty ? `<s class="old-price">${money(l.listUnit * l.qty)}</s>` : ""}<button class="remove" data-remove="${esc(l.key)}" aria-label="Odebrat ${esc(l.name)}">Odebrat</button></div></article>`,
+        `<article class="cart-item"><a href="${l.id === KEYCHAIN_ID ? "/3d-tisk#konfigurator" : "/produkty/" + encodeURIComponent(l.id) + ".html"}">${((src) => (src ? `<img class="cart-thumb" src="${esc(src)}" width="90" height="105" loading="lazy" decoding="async" alt="${esc(l.name)}">` : '<span class="cart-thumb rainbow-fill" aria-hidden="true"></span>'))(thumbSrc(products.find((p) => p.id === l.id) || {}))}</a><div><h3><a href="${l.id === KEYCHAIN_ID ? "/3d-tisk#konfigurator" : "/produkty/" + encodeURIComponent(l.id) + ".html"}">${esc(l.name)}</a></h3><p>${money(l.unit)} / ks${l.unit !== l.listUnit ? ` <s>${money(l.listUnit)}</s>` : ""}</p>${l.bulk && l.bulkCount < l.bulk.min_qty ? `<p class="bulk-note">Od ${l.bulk.min_qty} ks (motivy lze kombinovat) jen ${money(l.bulk.price)} / ks — přidejte ještě ${l.bulk.min_qty - l.bulkCount} ks.</p>` : l.bulk ? `<p class="bulk-note">Množstevní cena ${money(l.bulk.price)} / ks ✓</p>` : ""}<div class="quantity"><button data-qty="${esc(l.key)}" data-delta="-1" aria-label="Ubrat ${esc(l.name)}" ${l.qty === 1 ? "disabled" : ""}>−</button><output>${l.qty}</output><button data-qty="${esc(l.key)}" data-delta="1" aria-label="Přidat ${esc(l.name)}" ${l.qty === MAX_QTY ? "disabled" : ""}>＋</button></div></div><div><span class="price">${money(l.total)}</span>${l.total !== l.listUnit * l.qty ? `<s class="old-price">${money(l.listUnit * l.qty)}</s>` : ""}<button class="remove" data-remove="${esc(l.key)}" aria-label="Odebrat ${esc(l.name)}">Odebrat</button></div></article>`,
     )
     .join(
       "",
@@ -904,7 +909,12 @@ function renderCheckout() {
         terms: form.elements.terms.checked,
         heureka_optout: form.elements.heureka_optout.checked,
         code: code?.code || "",
-        items: cart.map((i) => ({ id: i.id, variant: i.variant, qty: i.qty })),
+        items: cart.map((i) => ({
+          id: i.id,
+          variant: i.variant,
+          qty: i.qty,
+          ...(i.config ? { config: i.config } : {}),
+        })),
         request_id: requestId,
       });
       track("purchase", result);
@@ -1165,6 +1175,7 @@ async function init() {
   products = loaded;
   const before = cart.length;
   cart = cart.filter((i) => {
+    if (i.id === KEYCHAIN_ID) return true;
     const p = products.find((p) => p.id === i.id);
     return (
       p &&
@@ -1329,6 +1340,28 @@ async function init() {
   }
   refreshCards();
   if (page === "inquiry" || page === "print3d") renderInquiry();
+  if (page === "print3d" && $("#konfigurator")) {
+    const { mountKeychain } = await import("./keychain-ui.mjs");
+    const box = $("#konfigurator");
+    const availability = await api("keychain-colors").catch(() => null);
+    if (!availability || !Array.isArray(availability.available)) {
+      box.querySelector("p").textContent =
+        "Dostupnost barev se nepodařilo načíst. Obnovte prosím stránku.";
+      return;
+    }
+    mountKeychain(
+      $("#konfigurator"),
+      (config, qty) => {
+        const key = keychainKey(config),
+          item = cart.find((i) => lineKey(i) === key);
+        if (item) item.qty = Math.min(MAX_QTY, item.qty + qty);
+        else cart.push({ id: KEYCHAIN_ID, variant: "", qty, config });
+        persist();
+        toast("Klíčenka je v košíku.");
+      },
+      availability.available,
+    );
+  }
   if (page === "review") renderReview();
   if (page === "product") renderProduct();
   if (page === "cart") renderCart();

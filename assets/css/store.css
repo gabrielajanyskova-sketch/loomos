@@ -4217,3 +4217,183 @@ aside nav .ico {
 #print3d-products .card-buy .add-button {
   justify-content: center;
 }
+
+/* Personalised 3D keychain configurator */
+.kc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  margin: 24px 0 44px;
+}
+.kc-visual {
+  position: sticky;
+  top: 95px;
+}
+.kc-stage {
+  background: #f3efeb;
+  min-height: 240px;
+  aspect-ratio: 1.35;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  padding: 24px;
+  overflow: hidden;
+}
+.kc-stage svg {
+  width: 100%;
+  max-height: 340px;
+  filter: drop-shadow(0 6px 5px #5b40333a);
+}
+.kc-dim {
+  text-align: center;
+  margin: 12px 0 3px;
+  font-size: 0.9rem;
+}
+.kc-form {
+  display: grid;
+  gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+}
+.kc-form label:not(.kc-swatch) {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+}
+.kc-form input:not([type="radio"]),
+.kc-form select {
+  width: 100%;
+  min-width: 0;
+}
+.kc-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.kc-form legend {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.kc-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.kc-swatch {
+  position: relative;
+  cursor: pointer;
+  width: 35px;
+  height: 35px;
+}
+.kc-swatch input {
+  position: absolute;
+  opacity: 0;
+  width: 35px;
+  height: 35px;
+  margin: 0;
+}
+.kc-swatch span {
+  display: block;
+  border: 1px solid #aca6a3;
+  border-radius: 50%;
+  width: 31px;
+  height: 31px;
+  background: var(--swatch);
+  pointer-events: none;
+}
+.kc-swatch input:checked + span {
+  outline: 2px solid var(--copper-light);
+  outline-offset: 3px;
+}
+.kc-swatch input:focus-visible + span {
+  outline: 3px solid var(--copper-light);
+  outline-offset: 3px;
+}
+.kc-pink {
+  --swatch: #f34b85;
+}
+.kc-white {
+  --swatch: #fff;
+}
+.kc-black {
+  --swatch: #242424;
+}
+.kc-purple {
+  --swatch: #b6a0dd;
+}
+.kc-mint {
+  --swatch: #42d3b3;
+}
+.kc-blue {
+  --swatch: #2854d4;
+}
+.kc-yellow {
+  --swatch: #fad523;
+}
+.kc-red {
+  --swatch: #ed3428;
+}
+.kc-orange {
+  --swatch: #ef8b31;
+}
+.kc-green {
+  --swatch: #278a3b;
+}
+.kc-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.kc-buy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.kc-price {
+  font-size: 1.55rem;
+}
+.kc-error:empty {
+  display: none;
+}
+@media (max-width: 760px) {
+  .kc-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .kc-visual {
+    position: static;
+  }
+  .kc-stage {
+    min-height: 180px;
+    aspect-ratio: 1.7;
+  }
+  .kc-form {
+    padding: 16px;
+  }
+}
+
+.kc-admin-palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.kc-admin-palette label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.kc-admin-palette .kc-chip {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--swatch);
+  border: 1px solid #777;
+  flex-shrink: 0;
+}

@@ -12,8 +12,10 @@ import * as alerts from "./alerts.js";
 import * as reviews from "./reviews.js";
 import * as heureka from "./heureka.js";
 import * as withdrawal from "./withdrawal.js";
+import * as keychain from "./keychain.js";
 
 const routes = {
+  "GET /api/keychain-colors": keychain.list,
   "GET /api/products": (db) => shop.products(db),
   "POST /api/codes/check": shop.checkCode,
   "POST /api/orders": shop.createOrder,
@@ -46,6 +48,8 @@ const routes = {
   "POST /api/admin/logout": admin.logout,
 };
 const adminRoutes = {
+  "GET /api/admin/keychain-colors": keychain.list,
+  "POST /api/admin/keychain-colors": keychain.save,
   "GET /api/admin/overview": admin.overview,
   "GET /api/admin/orders": admin.orders,
   "POST /api/admin/order-status": admin.setStatus,

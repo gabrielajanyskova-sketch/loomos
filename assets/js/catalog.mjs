@@ -1,3 +1,8 @@
+import {
+  KEYCHAIN_ID,
+  keychainKey,
+  normalizeKeychain,
+} from "./keychain-config.mjs";
 /** Product categories: candles (default), window sun catchers and the maker's own 3D prints. */
 export const SUNCATCHER = "lapace-slunce";
 export const PRINT3D = "3d-tisk";
@@ -190,6 +195,20 @@ export function readCart(raw) {
         !["", "mala", "velka"].includes(item.variant))
     )
       continue;
+    if (item.id === KEYCHAIN_ID) {
+      try {
+        const config = normalizeKeychain(item.config),
+          key = keychainKey(config),
+          previous = result.get(key);
+        result.set(key, {
+          id: KEYCHAIN_ID,
+          variant: "",
+          config,
+          qty: Math.min(20, (previous?.qty || 0) + item.qty),
+        });
+      } catch {}
+      continue;
+    }
     const variant = item.variant ?? "mala";
     const key = `${item.id}::${variant}`;
     const previous = result.get(key);
