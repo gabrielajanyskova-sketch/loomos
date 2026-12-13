@@ -76,6 +76,24 @@ test("all five fonts create closed printable colour meshes with Czech names and 
         assert.ok(exportStl(m.letters).length > 84);
       }
 });
+test("solid backing fills gaps between letters and accents, leaving only the ring hole", () => {
+  for (const font of Object.keys(FONTS))
+    for (const size of [70, 95, 120]) {
+      const g = makeGeometry(
+        { ...config, name: "Eliáš", font, size },
+        fontBytes(font),
+      );
+      const roots = g.base.Childs();
+      assert.equal(roots.length, 1, font);
+      assert.equal(roots[0].Childs().length, 1, font);
+      assert.ok(roots[0].Childs()[0].IsHole(), font);
+      const m = meshes(g);
+      assert.ok(verifyMesh(m.base) > 0);
+      assert.ok(verifyMesh(m.letters) > 0);
+      assert.ok(g.bounds.maxX - g.bounds.minX <= size + 1);
+    }
+});
+
 test("Valentýnka original style also exports one closed combined STL", () => {
   const g = makeGeometry(config, fontBytes(config.font));
   const m = meshes(g);
