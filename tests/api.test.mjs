@@ -1375,3 +1375,39 @@ test("product pages carry the current price and availability in structured data"
   assert.equal(suncatcher.offers.price, 199);
   assert.equal(suncatcher.offers.availability, "https://schema.org/InStock");
 });
+
+test("personalised keychain checkout validates data, authoritative price and stores config", async () => {
+  const call = client(shop.url);
+  const config = {
+    name: "Valentýnka",
+    font: "pacifico",
+    base: "pink",
+    letter: "white",
+    size: 95,
+    ring: "left",
+  };
+  const item = {
+    id: "klicenka-na-prani",
+    variant: "",
+    config,
+    qty: 2,
+    price: 1,
+  };
+  const r = await call(
+    "/api/orders",
+    order({ items: [item], shipping: "pickup", email: "klicenka@example.com" }),
+  );
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+  assert.equal(r.body.pricing.total, 298);
+  assert.deepEqual(r.body.items[0].config, config);
+  const bad = await call(
+    "/api/orders",
+    order({ items: [{ ...item, config: { ...config, font: "fake" } }] }),
+  );
+  assert.equal(bad.status, 400);
+  const orders = await (await admin())("/api/admin/orders");
+  assert.deepEqual(
+    orders.body.find((o) => o.number === r.body.number).items[0].config,
+    config,
+  );
+});

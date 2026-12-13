@@ -283,6 +283,7 @@ export async function createOrder(db, request, env, ctx) {
     items: priced.map((l) => ({
       id: l.id,
       variant: l.variant,
+      ...(l.config ? { config: l.config } : {}),
       name: l.name,
       price: l.originalUnit,
       unit: l.unit,

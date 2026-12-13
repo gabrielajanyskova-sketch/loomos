@@ -1,3 +1,4 @@
+import { KEYCHAIN_ID, keychainLine } from "../../assets/js/keychain-config.mjs";
 /** Product descriptions from the catalog; authoritative prices and stock from D1. */
 import products from "../../data/products.json";
 import { validateCatalog } from "../../assets/js/catalog.mjs";
@@ -142,6 +143,19 @@ export function resolveItems(items, pricedCatalog) {
   const seen = new Set();
   return items.map((item) => {
     if (!item || typeof item !== "object") fail(400, "Neplatná položka.");
+    if (item.id === KEYCHAIN_ID) {
+      if (!Number.isInteger(item.qty) || item.qty < 1 || item.qty > MAX_QTY)
+        fail(400, "Neplatné množství klíčenek.");
+      let line;
+      try {
+        line = keychainLine(item);
+      } catch (error) {
+        fail(400, error.message);
+      }
+      if (seen.has(line.key)) fail(400, "Položka je v košíku dvakrát.");
+      seen.add(line.key);
+      return line;
+    }
     const product = currentById.get(item.id);
     const qty = item.qty;
     if (!product || !Number.isInteger(qty) || qty < 1 || qty > MAX_QTY)

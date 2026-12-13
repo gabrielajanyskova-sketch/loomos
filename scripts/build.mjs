@@ -188,6 +188,13 @@ for (const name of await fs.readdir(path.join(root, "assets/img/pikto")))
       `assets/img/pikto/${name}`,
       await fs.readFile(path.join(root, "assets/img/pikto", name)),
     );
+for (const name of await fs.readdir(path.join(root, "assets/fonts/keychain"))) {
+  if (name.endsWith(".ttf") || name.endsWith("-LICENSE.txt"))
+    await write(
+      "assets/fonts/keychain/" + name.replace(/\.ttf$/, "-v1.ttf"),
+      await fs.readFile(path.join(root, "assets/fonts/keychain", name)),
+    );
+}
 await write("data/products.json", JSON.stringify(products));
 // Terms as PDF: downloadable and attached to every order confirmation.
 await write("obchodni-podminky.pdf", await termsPdf(root));
