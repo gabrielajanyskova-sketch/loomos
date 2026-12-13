@@ -1398,7 +1398,7 @@ test("personalised keychain checkout validates data, authoritative price and sto
     order({ items: [item], shipping: "pickup", email: "klicenka@example.com" }),
   );
   assert.equal(r.status, 201, JSON.stringify(r.body));
-  assert.equal(r.body.pricing.total, 298);
+  assert.equal(r.body.pricing.total, 258);
   assert.deepEqual(r.body.items[0].config, config);
   const bad = await call(
     "/api/orders",
@@ -1410,4 +1410,49 @@ test("personalised keychain checkout validates data, authoritative price and sto
     orders.body.find((o) => o.number === r.body.number).items[0].config,
     config,
   );
+});
+
+test("admin can hide filament colors and checkout rejects stale custom carts", async () => {
+  const call = client(shop.url);
+  const a = await admin();
+  const colors = await call("/api/keychain-colors");
+  assert.equal(colors.body.available.length, 9);
+  assert.equal(
+    (await call("/api/admin/keychain-colors", { available: ["white"] })).status,
+    401,
+  );
+  try {
+    assert.equal(
+      (await a("/api/admin/keychain-colors", { available: ["white", "green"] }))
+        .status,
+      200,
+    );
+    assert.deepEqual((await call("/api/keychain-colors")).body.available, [
+      "white",
+      "green",
+    ]);
+    const r = await call(
+      "/api/orders",
+      order({
+        items: [
+          {
+            id: "klicenka-na-prani",
+            qty: 1,
+            config: {
+              name: "Valentýnka",
+              font: "pacifico",
+              base: "pink",
+              letter: "white",
+              ring: "left",
+              size: 95,
+            },
+          },
+        ],
+        shipping: "pickup",
+      }),
+    );
+    assert.equal(r.status, 409);
+  } finally {
+    await a("/api/admin/keychain-colors", { available: colors.body.available });
+  }
 });

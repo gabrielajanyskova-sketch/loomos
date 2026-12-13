@@ -1,5 +1,8 @@
 /** D1 schema. Created lazily, so the owner never has to run SQL by hand. */
 const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS keychain_settings (
+    key TEXT PRIMARY KEY, value TEXT NOT NULL
+  )`,
   `CREATE TABLE IF NOT EXISTS product_prices (
     product_id TEXT NOT NULL, variant_id TEXT NOT NULL,
     regular_price INTEGER CHECK(regular_price IS NULL OR regular_price BETWEEN 1 AND 100000),

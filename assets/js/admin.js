@@ -1,3 +1,4 @@
+import { COLORS, OFFERED_COLOR_IDS } from "./keychain-config.mjs";
 import { ORDER_STATUS } from "./orders.mjs";
 import { builtinPhotos, thumbSrc } from "./ui.mjs";
 import { SUNCATCHER_THEMES } from "./catalog.mjs";
@@ -286,6 +287,30 @@ async function renderStock(el) {
       (w) => w.product_id === r.product_id && w.variant_id === r.variant_id,
     )?.count || 0;
   el.innerHTML = `<div class="admin-toolbar"><h2>Sklad a ceny</h2>${categoryTabs(category)}</div><p class="muted">Ceny v Kč můžete měnit přímo zde. Prázdná běžná cena znamená, že produkt nelze objednat. Prázdný sklad se nehlídá, 0 znamená vyprodáno. Prázdná zlevněná cena ukončí slevu.</p><p class="muted">Nejnižší cenu za 30 dní před začátkem slevy počítám z historie. Dokud není úplných 30 dní záznamů, při první slevě vyplňte ověřenou nejnižší cenu za předchozích 30 dní. Nejde o libovolnou původní cenu. Při postupném zlevňování v jedné akci se reference zachová.</p><div class="table-wrap"><table class="stock-price-table"><thead><tr><th>Produkt</th><th>Běžná cena Kč</th><th>Zlevněná cena Kč</th><th>Nejnižší cena před slevou Kč</th><th>Kusů skladem</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr data-revision="${r.revision}" class="${r.quantity === 0 ? "sold-out" : r.quantity !== null && r.quantity <= 2 ? "low" : ""}"><td>${esc(r.name)}${r.active ? "" : ' <small class="muted">(není v e-shopu)</small>'}<br><small>Aktuálně: ${money(r.price)}</small>${waitingFor(r) ? `<br><small class="status-label">Hlídá ${waitingFor(r)}× — po naskladnění dostanou e-mail</small>` : ""}</td><td><input class="regular-price-input" type="number" min="1" max="100000" step="1" value="${r.regular_price ?? ""}" placeholder="neprodává se" aria-label="Běžná cena ${esc(r.name)}"></td><td><input class="sale-price-input" type="number" min="1" max="100000" step="1" value="${r.sale_price ?? ""}" placeholder="bez slevy" aria-label="Zlevněná cena ${esc(r.name)}"></td><td><input class="reference-price-input" type="number" min="1" max="100000" step="1" value="${r.lowest_30 ?? ""}" placeholder="při neúplné historii" aria-label="Ověřená nejnižší cena za 30 dní ${esc(r.name)}"><small>Historie od ${unixToDay(r.tracked_since)}</small></td><td><input class="stock-input" type="number" min="0" max="100000" step="1" value="${r.quantity ?? ""}" placeholder="nehlídá se" data-product="${esc(r.product_id)}" data-variant="${esc(r.variant_id)}" aria-label="Počet kusů ${esc(r.name)}"></td><td><button class="inline-button" data-save-stock>Uložit</button></td></tr>`).join("")}</tbody></table></div><div class="stock-save-all"><button type="button" class="button" data-save-all-stock disabled>Uložit všechny změny</button><span class="muted" data-save-all-note>Upravte libovolné řádky a uložte je najednou.</span></div>`;
+  if (category === "3d-tisk") {
+    const { available } = await api("keychain-colors");
+    const panel = document.createElement("section");
+    panel.className = "panel";
+    panel.innerHTML = `<h3>Filamenty pro klíčenky</h3><p class="muted">Zaškrtnuté barvy jsou v konfigurátoru dostupné. Pro dočasně vyprodanou barvu zrušte zaškrtnutí.</p><form id="keychain-color-form"><div class="kc-admin-palette">${OFFERED_COLOR_IDS.map((id) => `<label><input type="checkbox" name="color" value="${id}" ${available.includes(id) ? "checked" : ""}><span class="kc-chip kc-${id}" aria-hidden="true"></span>${esc(COLORS[id][0])}</label>`).join("")}</div><button class="button" type="submit">Uložit dostupnost barev</button></form>`;
+    el.append(panel);
+    panel.querySelector("form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector("button");
+      if (button.disabled) return;
+      button.disabled = true;
+      guard(async () => {
+        try {
+          await api("keychain-colors", {
+            available: new FormData(form).getAll("color"),
+          });
+          status("Dostupnost filamentů je uložená.");
+        } finally {
+          button.disabled = false;
+        }
+      });
+    });
+  }
 }
 function stockPayload(row) {
   const input = $(".stock-input", row);

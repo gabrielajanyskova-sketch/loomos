@@ -1342,14 +1342,25 @@ async function init() {
   if (page === "inquiry" || page === "print3d") renderInquiry();
   if (page === "print3d" && $("#konfigurator")) {
     const { mountKeychain } = await import("./keychain-ui.mjs");
-    mountKeychain($("#konfigurator"), (config, qty) => {
-      const key = keychainKey(config),
-        item = cart.find((i) => lineKey(i) === key);
-      if (item) item.qty = Math.min(MAX_QTY, item.qty + qty);
-      else cart.push({ id: KEYCHAIN_ID, variant: "", qty, config });
-      persist();
-      toast("Klíčenka je v košíku.");
-    });
+    const box = $("#konfigurator");
+    const availability = await api("keychain-colors").catch(() => null);
+    if (!availability || !Array.isArray(availability.available)) {
+      box.querySelector("p").textContent =
+        "Dostupnost barev se nepodařilo načíst. Obnovte prosím stránku.";
+      return;
+    }
+    mountKeychain(
+      $("#konfigurator"),
+      (config, qty) => {
+        const key = keychainKey(config),
+          item = cart.find((i) => lineKey(i) === key);
+        if (item) item.qty = Math.min(MAX_QTY, item.qty + qty);
+        else cart.push({ id: KEYCHAIN_ID, variant: "", qty, config });
+        persist();
+        toast("Klíčenka je v košíku.");
+      },
+      availability.available,
+    );
   }
   if (page === "review") renderReview();
   if (page === "product") renderProduct();

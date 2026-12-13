@@ -7,17 +7,32 @@ export const FONTS = {
   nunito: "Hravé · Nunito",
   baloo2: "Baculaté · Baloo 2",
 };
+// Approximations of the owner's filament shades. Keep the old purple id readable in historical orders.
 export const COLORS = {
-  pink: ["Růžová", "#F477A7"],
+  pink: ["Výrazná růžová", "#F34B85"],
   white: ["Bílá", "#FFFFFF"],
-  black: ["Černá", "#282828"],
-  purple: ["Fialová", "#B6A0DD"],
-  mint: ["Mátová", "#9ED8C8"],
-  blue: ["Světle modrá", "#8CBDEC"],
-  yellow: ["Žlutá", "#F4D16C"],
-  red: ["Červená", "#DD5F65"],
+  black: ["Černá", "#242424"],
+  mint: ["Tyrkysová", "#42D3B3"],
+  blue: ["Královská modrá", "#2854D4"],
+  yellow: ["Žlutá", "#FAD523"],
+  orange: ["Oranžová", "#EF8B31"],
+  red: ["Červená", "#ED3428"],
+  green: ["Zelená", "#278A3B"],
+  purple: ["Fialová (dřívější nabídka)", "#B6A0DD"],
 };
-export const SIZES = { 70: 119, 95: 149, 120: 179 };
+export const OFFERED_COLOR_IDS = Object.keys(COLORS).filter(
+  (id) => id !== "purple",
+);
+export function normalizeAvailableColors(ids) {
+  if (
+    !Array.isArray(ids) ||
+    ids.some((id) => !OFFERED_COLOR_IDS.includes(id)) ||
+    new Set(ids).size !== ids.length
+  )
+    throw Error("Neplatná nabídka barev.");
+  return OFFERED_COLOR_IDS.filter((id) => ids.includes(id));
+}
+export const SIZES = { 70: 99, 95: 129, 120: 159 };
 export function normalizeKeychain(raw) {
   if (!raw || typeof raw !== "object" || typeof raw.name !== "string")
     throw Error("Zadejte jméno.");

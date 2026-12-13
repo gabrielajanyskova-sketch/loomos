@@ -48,8 +48,8 @@ test("config validates characters, options, sizes; client cannot set price", () 
   assert.throws(() => normalizeKeychain({ ...config, font: "unlicensed" }));
   assert.throws(() => normalizeKeychain({ ...config, base: "white" }));
   const a = keychainLine({ id: KEYCHAIN_ID, config, qty: 2, price: 1 });
-  assert.equal(a.price, 149);
-  assert.equal(priceCart({ lines: [a] }).total, 298);
+  assert.equal(a.price, 129);
+  assert.equal(priceCart({ lines: [a] }).total, 258);
   const b = { id: KEYCHAIN_ID, config: { ...config, name: "Jiří" }, qty: 1 };
   assert.equal(
     readCart(JSON.stringify([{ id: KEYCHAIN_ID, config, qty: 2 }, b, b]))
@@ -81,4 +81,61 @@ test("Valentýnka original style also exports one closed combined STL", () => {
   const m = meshes(g);
   assert.ok(verifyMesh(m.whole) > 0);
   assert.ok(exportStl(m.whole).length > 84);
+});
+
+test("availability contains the nine real filament choices and rejects disabled colours", async () => {
+  const { OFFERED_COLOR_IDS, normalizeAvailableColors } = await import(
+    "../assets/js/keychain-config.mjs"
+  );
+  const { availableColors, save, assertAvailableColors } = await import(
+    "../src/server/keychain.js"
+  );
+  assert.equal(OFFERED_COLOR_IDS.length, 9);
+  assert.deepEqual(OFFERED_COLOR_IDS, [
+    "pink",
+    "white",
+    "black",
+    "mint",
+    "blue",
+    "yellow",
+    "orange",
+    "red",
+    "green",
+  ]);
+  assert.throws(() => normalizeAvailableColors(["purple"]));
+  assert.throws(() => normalizeAvailableColors(["pink", "pink"]));
+  let saved = null;
+  const db = {
+    prepare() {
+      return {
+        async first() {
+          return saved === null ? null : { value: saved };
+        },
+        bind(v) {
+          return {
+            async run() {
+              saved = v;
+            },
+          };
+        },
+      };
+    },
+  };
+  assert.deepEqual(await availableColors(db), OFFERED_COLOR_IDS);
+  await assertAvailableColors(db, [{ config }]);
+  const req = new Request("https://example.test/api/admin/keychain-colors", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Origin: "https://example.test",
+    },
+    body: JSON.stringify({ available: ["green", "white", "orange"] }),
+  });
+  assert.equal((await save(db, req)).status, 200);
+  assert.deepEqual(await availableColors(db), ["white", "orange", "green"]);
+  await assert.rejects(
+    () => assertAvailableColors(db, [{ config }]),
+    (e) => e.status === 409,
+  );
+  await assertAvailableColors(db, [{ config: { ...config, base: "green" } }]);
 });

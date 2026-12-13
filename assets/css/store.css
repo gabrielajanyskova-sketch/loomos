@@ -4314,28 +4314,34 @@ aside nav .ico {
   outline-offset: 3px;
 }
 .kc-pink {
-  --swatch: #f477a7;
+  --swatch: #f34b85;
 }
 .kc-white {
   --swatch: #fff;
 }
 .kc-black {
-  --swatch: #282828;
+  --swatch: #242424;
 }
 .kc-purple {
   --swatch: #b6a0dd;
 }
 .kc-mint {
-  --swatch: #9ed8c8;
+  --swatch: #42d3b3;
 }
 .kc-blue {
-  --swatch: #8cbdec;
+  --swatch: #2854d4;
 }
 .kc-yellow {
-  --swatch: #f4d16c;
+  --swatch: #fad523;
 }
 .kc-red {
-  --swatch: #dd5f65;
+  --swatch: #ed3428;
+}
+.kc-orange {
+  --swatch: #ef8b31;
+}
+.kc-green {
+  --swatch: #278a3b;
 }
 .kc-options {
   display: grid;
@@ -4370,4 +4376,24 @@ aside nav .ico {
   .kc-form {
     padding: 16px;
   }
+}
+
+.kc-admin-palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.kc-admin-palette label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.kc-admin-palette .kc-chip {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--swatch);
+  border: 1px solid #777;
+  flex-shrink: 0;
 }
