@@ -109,19 +109,20 @@ const box = (p) => {
     maxY: Math.max(...a.map((v) => v.Y)) / S,
   };
 };
-function hull(p) {
-  const pts = p.flat().sort((a, b) => a.X - b.X || a.Y - b.Y),
-    cross = (a, b, c) => (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
-  const half = (a) => {
-    const r = [];
-    for (const q of a) {
-      while (r.length > 1 && cross(r.at(-2), r.at(-1), q) <= 0) r.pop();
-      r.push(q);
-    }
-    r.pop();
-    return r;
-  };
-  return [...half(pts), ...half([...pts].reverse())];
+// Morphological closing bridges the gaps between letters and diacritics while
+// retaining a soft, name-shaped outline. Fill all enclosed holes in the backing.
+function fullBacking(textPaths) {
+  const margin = 2.6;
+  const original = offset(textPaths, margin);
+  for (const radius of [7, 10, 15, 22, 35]) {
+    const expanded = offset(original, radius);
+    const filled = groups(clip(expanded)).map((g) => g[0]);
+    const closed = offset(filled, -radius);
+    // Union with the original margin to retain coverage despite rounding.
+    const joined = groups(clip([...original, ...closed]));
+    if (joined.length === 1) return [joined[0][0]];
+  }
+  throw Error("Podklad nelze spojit. Vyberte jiný font nebo kratší text.");
 }
 export function makeGeometry(input, fontBytes) {
   const config = normalizeKeychain(input),
@@ -147,11 +148,7 @@ export function makeGeometry(input, fontBytes) {
     bb = box(textPaths);
   if (bb.maxY - bb.minY < 8)
     throw Error("Písmo by bylo příliš malé. Vyberte větší rozměr.");
-  let back = offset(textPaths, 2.6);
-  // Keep a continuous backing even for separate letters and accents. Prefer the natural outline.
-  let backTree = clip(back);
-  if (groups(backTree).length > 1) back = offset([hull(textPaths)], 2.6);
-  else back = groups(backTree).map((g) => g[0]);
+  const back = fullBacking(textPaths);
   const edge = textPaths
     .flat()
     .reduce((p, q) =>
