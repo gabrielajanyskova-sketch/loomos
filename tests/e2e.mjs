@@ -130,6 +130,45 @@ try {
     () => document.querySelector("[data-add]")?.disabled === true,
   );
 
+  // The 3D printing category leads to separate product and inquiry pages.
+  const printContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  });
+  const print = await printContext.newPage();
+  watch(print);
+  await print.goto(base + "/3d-tisk");
+  assert.equal(
+    await print.locator(".print3d-categories .product-card").count(),
+    2,
+  );
+  assert.equal(await print.locator("#inquiry-form, #kc-preview").count(), 0);
+  await print.getByRole("link", { name: "Vytvořit klíčenku" }).click();
+  await print.locator(".kc-form button[type=submit]:enabled").waitFor();
+  assert.deepEqual(
+    await print
+      .locator(".kc-form select[name=font] option")
+      .evaluateAll((options) => options.map((o) => o.value)),
+    ["pacifico", "lobster", "berkshireswash"],
+  );
+  assert.match(
+    await print.locator(".kc-visual").textContent(),
+    /Finální návrh klíčenky vám po objednání zašlu ke schválení/,
+  );
+  await print.locator(".kc-form button[type=submit]").click();
+  await print.goto(base + "/kosik");
+  await print.locator(".cart-item").waitFor();
+  assert.match(
+    await print.locator(".cart-item h3 a").getAttribute("href"),
+    /klicenka-na-prani/,
+  );
+  await print.goto(base + "/3d-tisk");
+  await print.getByRole("link", { name: "Poslat poptávku" }).click();
+  assert.equal(
+    await print.locator("#inquiry-form [name=type]").inputValue(),
+    "3d-tisk",
+  );
+  await printContext.close();
+
   // Mobile layout never scrolls sideways.
   const mobile = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -140,6 +179,9 @@ try {
   for (const route of [
     "/",
     "/obchod",
+    "/3d-tisk",
+    "/klicenka-na-prani",
+    "/3d-tisk-na-zakazku",
     "/produkty/zazvor-zeleny-caj",
     "/kosik",
     "/pokladna",

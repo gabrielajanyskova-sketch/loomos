@@ -61,7 +61,7 @@ test("deployment output never contains source, database, tests, secrets or old i
 });
 test("sitemap points only to real indexable content routes on the future domain", () => {
   const xml = read("sitemap.xml");
-  assert.equal((xml.match(/<loc>/g) || []).length, 47);
+  assert.equal((xml.match(/<loc>/g) || []).length, 49);
   assert.match(xml, /https:\/\/loomos.cz\/blog\/</);
   assert.match(
     xml,
@@ -114,5 +114,19 @@ test("sun catcher collection and all twenty-seven individual routes are built se
   assert.equal(
     (read("obchod.html").match(/class="product-card[ "]/g) || []).length,
     7,
+  );
+});
+
+test("3D printing collection links to separate keychain and custom request pages", () => {
+  const collection = read("3d-tisk.html");
+  assert.match(collection, /href="\/klicenka-na-prani"/);
+  assert.match(collection, /href="\/3d-tisk-na-zakazku"/);
+  assert.doesNotMatch(collection, /id="inquiry-form"/);
+  assert.match(read("klicenka-na-prani.html"), /data-page="keychain"/);
+  assert.match(read("3d-tisk-na-zakazku.html"), /id="inquiry-form"/);
+  assert.ok(
+    existsSync(
+      new URL("../dist/assets/img/klicenka-valentynka.webp", import.meta.url),
+    ),
   );
 });
