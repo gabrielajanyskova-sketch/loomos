@@ -5,6 +5,7 @@ import opentype from "opentype.js";
 import { unzipSync, strFromU8 } from "fflate";
 import {
   FONTS,
+  OFFERED_FONT_IDS,
   KEYCHAIN_ID,
   normalizeKeychain,
   keychainLine,
@@ -38,6 +39,10 @@ test("all offered fonts include complete Czech alphabet and digits", () => {
     for (const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÁČĎÉĚÍŇÓŘŠŤÚŮÝŽáčďéěíňóřšťúůýž0123456789-")
       assert.ok(font.charToGlyphIndex(c) > 0, `${id}: ${c}`);
   }
+});
+test("only the three approved decorative fonts are offered, legacy fonts remain readable", () => {
+  assert.deepEqual(OFFERED_FONT_IDS, ["pacifico", "lobster", "berkshireswash"]);
+  assert.equal(normalizeKeychain({ ...config, font: "nunito" }).font, "nunito");
 });
 test("config validates characters, options, sizes; client cannot set price", () => {
   assert.equal(
@@ -123,6 +128,11 @@ test("availability contains the nine real filament choices and rejects disabled 
   };
   assert.deepEqual(await availableColors(db), OFFERED_COLOR_IDS);
   await assertAvailableColors(db, [{ config }]);
+  await assert.rejects(
+    () =>
+      assertAvailableColors(db, [{ config: { ...config, font: "baloo2" } }]),
+    (e) => e.status === 409,
+  );
   const req = new Request("https://example.test/api/admin/keychain-colors", {
     method: "POST",
     headers: {

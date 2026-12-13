@@ -1,6 +1,7 @@
 // Availability is stored separately from the immutable color IDs used by historical orders.
 import {
   OFFERED_COLOR_IDS,
+  OFFERED_FONT_IDS,
   normalizeAvailableColors,
   COLORS,
 } from "../../assets/js/keychain-config.mjs";
@@ -39,7 +40,12 @@ export async function assertAvailableColors(db, lines) {
     .map((line) => line.config);
   if (!configs.length) return;
   const available = await availableColors(db);
-  for (const c of configs)
+  for (const c of configs) {
+    if (!OFFERED_FONT_IDS.includes(c.font))
+      fail(
+        409,
+        "Toto písmo již není v nabídce. Odeberte klíčenku z košíku a vyberte jiné písmo.",
+      );
     for (const id of [c.base, c.letter]) {
       if (!available.includes(id))
         fail(
@@ -47,4 +53,5 @@ export async function assertAvailableColors(db, lines) {
           `Barva ${COLORS[id]?.[0] || id} již není dostupná. Odeberte klíčenku z košíku a vyberte jinou barvu.`,
         );
     }
+  }
 }

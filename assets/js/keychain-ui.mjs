@@ -1,4 +1,10 @@
-import { FONTS, COLORS, SIZES, normalizeKeychain } from "./keychain-config.mjs";
+import {
+  FONTS,
+  OFFERED_FONT_IDS,
+  COLORS,
+  SIZES,
+  normalizeKeychain,
+} from "./keychain-config.mjs";
 import {
   makeGeometry,
   meshes,
@@ -29,7 +35,7 @@ const colors = (key, available, initial) =>
 export function mountKeychain(root, onAdd, available) {
   if (!Array.isArray(available) || available.length < 2) {
     root.innerHTML =
-      '<h2 id="keychain-title">Klíčenka <em>se jménem.</em></h2><p class="notice">Aktuálně není dostatek barev pro dvoubarevné klíčenky. Zkuste to prosím později.</p>';
+      '<h2 id="keychain-title">Vyberte si <em>provedení.</em></h2><p class="notice">Aktuálně není dostatek barev pro dvoubarevné klíčenky. Zkuste to prosím později.</p>';
     return;
   }
   const base = available.includes(defaults.base) ? defaults.base : available[0];
@@ -39,7 +45,7 @@ export function mountKeychain(root, onAdd, available) {
       : available.find((id) => id !== base);
   const initial = { ...defaults, base, letter };
 
-  root.innerHTML = `<h2 id="keychain-title">Klíčenka <em>se jménem.</em></h2><p>Vytvořte si osobní dárek. Každou klíčenku vytisknu na přání, kroužek je v ceně.</p><div class="kc-layout"><div class="kc-visual"><div class="kc-stage"><svg id="kc-preview" role="img" aria-label="Náhled klíčenky" viewBox="0 0 110 55"></svg></div><p class="kc-dim muted" aria-live="polite"></p><small class="muted">Náhled vychází ze skutečných obrysů písma. Odstín filamentu se může mírně lišit.</small></div><form class="kc-form"><label>Jméno nebo text<input name="name" value="Valentýnka" required maxlength="16" autocomplete="off"></label><label>Písmo<select name="font">${choices(FONTS)}</select></label><fieldset><legend>Barva podkladu</legend><div class="kc-palette">${colors("base", available, initial)}</div></fieldset><fieldset><legend>Barva nápisu</legend><div class="kc-palette">${colors("letter", available, initial)}</div></fieldset><div class="kc-options"><label>Maximální délka<select name="size">${choices(Object.fromEntries(Object.entries(SIZES).map(([s, p]) => [s, `${s} mm`]))).replace('value="95"', 'value="95" selected')}</select></label><label>Umístění očka<select name="ring"><option value="left">Z levého boku</option><option value="top">Nahoře</option></select></label></div><label>Počet kusů<input type="number" name="qty" min="1" max="20" value="1" required></label><p class="kc-error error" role="alert"></p><div class="kc-buy"><strong class="kc-price" aria-live="polite">${SIZES[initial.size]} Kč</strong><button class="button" type="submit" disabled>Přidat do košíku</button></div><a class="text-link" href="/kosik">Přejít do košíku →</a><small>Výroba na přání. Termín vyřízení potvrdím po objednání.</small></form></div>`;
+  root.innerHTML = `<h2 id="keychain-title">Vyberte si <em>provedení.</em></h2><p>Vytvořte si osobní dárek. Každou klíčenku vytisknu na přání, kroužek je v ceně.</p><div class="kc-layout"><div class="kc-visual"><div class="kc-stage"><svg id="kc-preview" role="img" aria-label="Náhled klíčenky" viewBox="0 0 110 55"></svg></div><p class="kc-dim muted" aria-live="polite"></p><small class="muted">Náhled je orientační. Finální návrh klíčenky vám po objednání zašlu ke schválení. Výroba proběhne až po vašem odsouhlasení. Odstín filamentu se může mírně lišit.</small></div><form class="kc-form"><label>Jméno nebo text<input name="name" value="Valentýnka" required maxlength="16" autocomplete="off"></label><label>Písmo<select name="font">${choices(Object.fromEntries(OFFERED_FONT_IDS.map((id) => [id, FONTS[id]])))}</select></label><fieldset><legend>Barva podkladu</legend><div class="kc-palette">${colors("base", available, initial)}</div></fieldset><fieldset><legend>Barva nápisu</legend><div class="kc-palette">${colors("letter", available, initial)}</div></fieldset><div class="kc-options"><label>Maximální délka<select name="size">${choices(Object.fromEntries(Object.entries(SIZES).map(([s, p]) => [s, `${s} mm`]))).replace('value="95"', 'value="95" selected')}</select></label><label>Umístění očka<select name="ring"><option value="left">Z levého boku</option><option value="top">Nahoře</option></select></label></div><label>Počet kusů<input type="number" name="qty" min="1" max="20" value="1" required></label><p class="kc-error error" role="alert"></p><div class="kc-buy"><strong class="kc-price" aria-live="polite">${SIZES[initial.size]} Kč</strong><button class="button" type="submit" disabled>Přidat do košíku</button></div><a class="text-link" href="/kosik">Přejít do košíku →</a><small>Výroba na přání. Termín vyřízení potvrdím po objednání.</small></form></div>`;
   const form = root.querySelector("form"),
     svg = root.querySelector("svg"),
     error = root.querySelector(".kc-error"),

@@ -7,6 +7,7 @@ export const FONTS = {
   nunito: "Hravé · Nunito",
   baloo2: "Baculaté · Baloo 2",
 };
+export const OFFERED_FONT_IDS = ["pacifico", "lobster", "berkshireswash"];
 // Approximations of the owner's filament shades. Keep the old purple id readable in historical orders.
 export const COLORS = {
   pink: ["Výrazná růžová", "#F34B85"],

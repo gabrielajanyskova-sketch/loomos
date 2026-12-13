@@ -4397,3 +4397,33 @@ aside nav .ico {
   border: 1px solid #777;
   flex-shrink: 0;
 }
+
+/* 3D collection: two entry cards, like the shop's product cards. */
+.print3d-categories {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 900px;
+  margin-top: 28px;
+}
+.print3d-categories .product-image {
+  aspect-ratio: 2 / 1;
+}
+.print3d-card-image img {
+  object-fit: contain;
+  background: #e6d7ca;
+}
+.print3d-card-art {
+  flex-direction: column;
+  gap: 12px;
+  color: var(--text);
+  font-size: 21px;
+}
+.print3d-card-art .ico {
+  width: 58px;
+  height: 58px;
+  color: var(--copper-light);
+}
+@media (max-width: 640px) {
+  .print3d-categories {
+    grid-template-columns: 1fr;
+  }
+}

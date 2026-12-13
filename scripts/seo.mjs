@@ -35,6 +35,8 @@ const titles = {
   "gifts-him": "Dárek pro něj — pánské vonné svíčky | LOOMOS",
   inquiry: "Lapač slunce na přání s vaším motivem | LOOMOS",
   print3d: "3D tisk — hotové výrobky i zakázková výroba | LOOMOS",
+  "print3d-custom": "3D tisk na zakázku | LOOMOS",
+  keychain: "Klíčenka se jménem na přání | LOOMOS",
   cart: "Váš košík | LOOMOS",
   checkout: "Dokončení objednávky | LOOMOS",
   admin: "Administrace | LOOMOS",
@@ -60,6 +62,10 @@ const descriptions = {
     "Lapač slunce na přání s vaším pejskem, kočičkou nebo jiným motivem podle fotky. Kruh 15 cm, od 299 Kč. Pošlete mi obrázek a já se ozvu s návrhem.",
   print3d:
     "3D tisk LOOMOS: hotové výrobky i menší zakázková výroba z PLA, PETG, ABS, ASA nebo TPU, i vícebarevně — dárek se jménem, figurka, držák či náhradní díl.",
+  "print3d-custom":
+    "Pošlete mi svůj vlastní nápad na 3D tisk. Návrh, cena a termín na míru.",
+  keychain:
+    "Dvoubarevná klíčenka s vlastním jménem, výběrem písma a velikosti. Od 99 Kč.",
   "gifts-her":
     "Tip na dárek pro ni: ručně vyráběné sójové svíčky s vanilkovými, květinovými i svěžími vůněmi. Pro ženu, přítelkyni i mámu k Vánocům nebo narozeninám.",
   "gifts-him":
@@ -80,6 +86,8 @@ const crumbs = {
   "gifts-her": "Dárek pro ni",
   inquiry: "Lapač slunce na přání",
   print3d: "3D tisk",
+  "print3d-custom": "Na zakázku",
+  keychain: "Klíčenka se jménem",
   "gifts-him": "Dárek pro něj",
   terms: "Obchodní podmínky",
   privacy: "Ochrana osobních údajů",
@@ -323,6 +331,8 @@ export function metadata({
   }
   if (page !== "home" && !privatePages.has(page)) {
     const items = [{ name: "Domů", item: siteUrl + "/" }];
+    if (["keychain", "print3d-custom"].includes(page))
+      items.push({ name: "3D tisk", item: siteUrl + "/3d-tisk" });
     if (post) items.push({ name: "Blog", item: siteUrl + "/blog/" });
     if (product)
       items.push(
