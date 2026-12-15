@@ -40,6 +40,25 @@ try {
   page.on("request", (r) => requests.push(r.url()));
   await page.goto(base);
   assert.match(await page.locator("h1").textContent(), /Vaše nápady/);
+  const photos = await page
+    .locator(".loomos-collection-media")
+    .evaluateAll((els) =>
+      els.map((el) => ({
+        w: el.getBoundingClientRect().width,
+        h: el.getBoundingClientRect().height,
+        top: el.getBoundingClientRect().top,
+      })),
+    );
+  assert.equal(photos.length, 3);
+  assert.ok(
+    photos.every(
+      (p) =>
+        Math.abs(p.h - photos[0].h) < 1 &&
+        Math.abs(p.w - photos[0].w) < 1 &&
+        Math.abs(p.top - photos[0].top) < 1,
+    ),
+  );
+
   await page.screenshot({ path: path.join(artifacts, "home-desktop.png") });
   await page.goto(base + "/obchod");
   await page.locator(".product-card").nth(3).waitFor();
@@ -180,8 +199,16 @@ try {
   );
   await print.goto(base + "/pastelkovnik-na-prani");
   await print.locator(".pencil-form").waitFor();
+  await print.evaluate(() => document.fonts.ready);
+  const canvas = print.locator(".pencil-preview canvas");
+  const originalRender = await canvas.evaluate((el) => el.toDataURL());
   await print.locator(".pencil-form [name=name]").fill("Eliáš");
   await print.locator(".pencil-form [name=pockets]").selectOption("4");
+  assert.notEqual(
+    await canvas.evaluate((el) => el.toDataURL()),
+    originalRender,
+  );
+  assert.match(await canvas.getAttribute("aria-label"), /Eliáš, 4 přihrádky/);
   assert.match(
     await print.locator(".pencil-form .kc-price").textContent(),
     /399/,

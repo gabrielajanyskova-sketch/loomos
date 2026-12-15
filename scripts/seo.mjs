@@ -15,7 +15,7 @@ export const ogImage = {
   alt: "Ilustrační sójová svíčka LOOMOS v čirém skle s dřevěným knotem",
 };
 const printOgImage = {
-  path: "/assets/img/klicenka-valentynka.webp",
+  path: "/assets/img/klicenka-valentynka-bocni.webp",
   width: 900,
   height: 450,
   alt: "Ilustrační návrh růžové klíčenky LOOMOS se jménem",
@@ -409,7 +409,7 @@ export function renderHead({
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(meta.title)}"><meta name="twitter:description" content="${esc(meta.description)}"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${share.alt}">
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/img/favicon-180.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/lora.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
-${page === "home" ? '<link rel="preload" as="image" href="/assets/img/klicenka-valentynka.webp" fetchpriority="high">' : ""}
+${page === "home" ? '<link rel="preload" as="image" href="/assets/img/klicenka-valentynka-bocni.webp" fetchpriority="high">' : ""}
 <link rel="stylesheet" href="${stylesheet}"><script type="module" src="${script}"></script>
 ${privatePage ? "" : `<script type="application/ld+json">${meta.json}</script>`}
 </head>`;

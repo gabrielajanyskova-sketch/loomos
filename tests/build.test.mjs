@@ -38,7 +38,9 @@ test("public build promotes 3D and preserves all seven selectable candle cards i
   assert.match(detail, /BreadcrumbList/);
   assert.match(detail, /"@type":"Product"/);
   // GPSR: manufacturer and product identification on the product page.
-  assert.ok(detail.includes("Výrobce:</strong> " + seller.name + ", " + seller.street));
+  assert.ok(
+    detail.includes("Výrobce:</strong> " + seller.name + ", " + seller.street),
+  );
 });
 test("deployment output never contains source, database, tests, secrets or old images", () => {
   for (const path of [
@@ -136,7 +138,10 @@ test("3D printing collection links to separate keychain and custom request pages
   assert.match(read("3d-tisk-na-zakazku.html"), /id="inquiry-form"/);
   assert.ok(
     existsSync(
-      new URL("../dist/assets/img/klicenka-valentynka.webp", import.meta.url),
+      new URL(
+        "../dist/assets/img/klicenka-valentynka-bocni.webp",
+        import.meta.url,
+      ),
     ),
   );
 });

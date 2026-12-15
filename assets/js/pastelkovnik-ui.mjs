@@ -1,5 +1,6 @@
 import { COLORS } from "./keychain-config.mjs";
 import { PENCIL_SIZES, normalizePencil } from "./pastelkovnik-config.mjs";
+import { paintPencil } from "./pastelkovnik-preview.mjs";
 const swatches = (key, available, initial) =>
   available
     .map(
@@ -18,11 +19,9 @@ export function mountPencil(root, onAdd, available) {
     available.includes("white") && base !== "white"
       ? "white"
       : available.find((id) => id !== base);
-  root.innerHTML = `<div class="kc-layout pencil-layout"><div class="kc-visual"><figure class="pencil-product-photo"><img src="/assets/img/pastelkovnik-foto.webp" width="1200" height="800" alt="Ilustrační vizualizace personalizovaných pastelkovníků Daniel a Dominik s pastelkami"><figcaption>Ilustrační vizualizace</figcaption></figure><div class="pencil-preview" aria-label="Orientační náhled barev a jména"><div class="pencil-top"></div><div class="pencil-front"><span class="pencil-name"></span></div></div><p class="kc-dim muted" aria-live="polite"></p><small class="muted">Náhled barev a rozložení jména je orientační. Finální návrh zašlu ke schválení před výrobou. Pastelky nejsou součástí.</small></div><form class="kc-form pencil-form"><label>Jméno nebo krátký text<input name="name" placeholder="např. Dominik" maxlength="16" required autocomplete="off"></label><label>Počet přihrádek<select name="pockets"><option value="3">3 přihrádky · 349 Kč</option><option value="4">4 přihrádky · 399 Kč</option></select></label><fieldset><legend>Barva pastelkovníku</legend><div class="kc-palette">${swatches("base", available, base)}</div><small class="pencil-base-label"></small></fieldset><fieldset><legend>Barva jména</legend><div class="kc-palette">${swatches("letter", available, letter)}</div><small class="pencil-letter-label"></small></fieldset><label>Počet kusů<input name="qty" type="number" min="1" max="20" required value="1"></label><p class="kc-error error" role="alert"></p><div class="kc-buy"><strong class="kc-price" aria-live="polite">349 Kč</strong><button class="button" type="submit" disabled>Přidat do košíku</button></div><a class="text-link" href="/kosik">Přejít do košíku →</a><small>Vyrobeno na přání z PLA, písmo Pacifico. Termín potvrdím po objednání podle vytíženosti a dostupnosti materiálu. Pastelkovník není hračka.</small></form></div>`;
+  root.innerHTML = `<div class="kc-layout pencil-layout"><div class="kc-visual"><figure class="pencil-preview"><canvas width="1200" height="720" role="img" aria-label="Orientační prostorový náhled pastelkovníku">Náhled pastelkovníku podle zadaného jména a barev.</canvas><figcaption>Náhled vašeho pastelkovníku</figcaption></figure><p class="kc-dim muted" aria-live="polite"></p><small class="muted pencil-preview-note">Náhled vychází z rozměrů tiskového modelu. Skutečné odstíny a proporce neobvyklých jmen se mohou mírně lišit. Finální návrh zašlu ke schválení před výrobou.</small><figure class="pencil-product-photo"><img src="/assets/img/pastelkovnik-foto.webp" width="1200" height="800" alt="Ilustrační vizualizace personalizovaných pastelkovníků Daniel a Dominik s pastelkami"><figcaption>Ilustrační vizualizace · pastelky nejsou součástí</figcaption></figure></div><form class="kc-form pencil-form"><label>Jméno nebo krátký text<input name="name" placeholder="např. Dominik" maxlength="16" required autocomplete="off"></label><label>Počet přihrádek<select name="pockets"><option value="3">3 přihrádky · 349 Kč</option><option value="4">4 přihrádky · 399 Kč</option></select></label><fieldset><legend>Barva pastelkovníku</legend><div class="kc-palette">${swatches("base", available, base)}</div><small class="pencil-base-label"></small></fieldset><fieldset><legend>Barva jména</legend><div class="kc-palette">${swatches("letter", available, letter)}</div><small class="pencil-letter-label"></small></fieldset><label>Počet kusů<input name="qty" type="number" min="1" max="20" required value="1"></label><p class="kc-error error" role="alert"></p><div class="kc-buy"><strong class="kc-price" aria-live="polite">349 Kč</strong><button class="button" type="submit" disabled>Přidat do košíku</button></div><a class="text-link" href="/kosik">Přejít do košíku →</a><small>Vyrobeno na přání z PLA, písmo Pacifico. Termín potvrdím po objednání podle vytíženosti a dostupnosti materiálu. Pastelkovník není hračka.</small></form></div>`;
   const form = root.querySelector("form"),
-    front = root.querySelector(".pencil-front"),
-    top = root.querySelector(".pencil-top"),
-    title = root.querySelector(".pencil-name"),
+    canvas = root.querySelector("canvas"),
     price = root.querySelector(".kc-price"),
     error = root.querySelector(".kc-error"),
     button = form.querySelector("button");
@@ -35,20 +34,23 @@ export function mountPencil(root, onAdd, available) {
       size = PENCIL_SIZES[Number(data.pockets)],
       qty = Number(data.qty);
     if (!size) return;
-    front.className = "pencil-front kc-" + data.base;
-    top.className = "pencil-top kc-" + data.base;
-    title.className = "pencil-name kc-" + data.letter;
-    title.textContent = data.name.trim() || "Vaše jméno";
-    top.replaceChildren(
-      ...Array.from({ length: Number(data.pockets) }, () =>
-        document.createElement("span"),
-      ),
+    const previewName = data.name.trim() || "Vaše jméno";
+    paintPencil(canvas, {
+      name: previewName,
+      width: size.width,
+      pockets: Number(data.pockets),
+      base: data.base,
+      letter: data.letter,
+    });
+    canvas.setAttribute(
+      "aria-label",
+      `Náhled: ${previewName}, ${data.pockets} přihrádky, ${COLORS[data.base][0]}, písmo ${COLORS[data.letter][0]}`,
     );
     root.querySelector(".pencil-base-label").textContent = COLORS[data.base][0];
     root.querySelector(".pencil-letter-label").textContent =
       COLORS[data.letter][0];
     root.querySelector(".kc-dim").textContent =
-      `${size.width / 10} × 6,6 × 6,8 cm (tělo, bez přesahu jména)`;
+      `${(size.width / 10).toLocaleString("cs-CZ")} × 6,6 × 6,8 cm (tělo, bez přesahu jména)`;
     price.textContent =
       Number.isInteger(qty) && qty >= 1 && qty <= 20
         ? `${size.price * qty} Kč`
@@ -80,4 +82,9 @@ export function mountPencil(root, onAdd, available) {
     setTimeout(() => (button.textContent = "Přidat do košíku"), 1200);
   });
   update();
+  // Repaint when the real Pacifico font has loaded (rather than a browser fallback).
+  document.fonts
+    ?.load('100px "Pacifico"')
+    .then(() => update())
+    .catch(() => {});
 }
