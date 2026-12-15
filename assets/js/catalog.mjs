@@ -3,6 +3,11 @@ import {
   keychainKey,
   normalizeKeychain,
 } from "./keychain-config.mjs";
+import {
+  PENCIL_ID,
+  pencilKey,
+  normalizePencil,
+} from "./pastelkovnik-config.mjs";
 /** Product categories: candles (default), window sun catchers and the maker's own 3D prints. */
 export const SUNCATCHER = "lapace-slunce";
 export const PRINT3D = "3d-tisk";
@@ -195,13 +200,16 @@ export function readCart(raw) {
         !["", "mala", "velka"].includes(item.variant))
     )
       continue;
-    if (item.id === KEYCHAIN_ID) {
+    if (item.id === KEYCHAIN_ID || item.id === PENCIL_ID) {
       try {
-        const config = normalizeKeychain(item.config),
-          key = keychainKey(config),
+        const isPencil = item.id === PENCIL_ID,
+          config = isPencil
+            ? normalizePencil(item.config)
+            : normalizeKeychain(item.config),
+          key = isPencil ? pencilKey(config) : keychainKey(config),
           previous = result.get(key);
         result.set(key, {
-          id: KEYCHAIN_ID,
+          id: item.id,
           variant: "",
           config,
           qty: Math.min(20, (previous?.qty || 0) + item.qty),

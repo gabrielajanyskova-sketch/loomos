@@ -24,7 +24,12 @@ import {
   giftFor,
 } from "../assets/js/catalog.mjs";
 import { withSafety } from "../assets/js/safety.mjs";
-import { brand, faqs, seller } from "../assets/js/site.mjs";
+import { brand, seller } from "../assets/js/site.mjs";
+import {
+  brandDescription,
+  homeFaqs,
+  candleFaqs,
+} from "../assets/js/loomos-copy.mjs";
 import {
   FREE_SHIPPING_FROM,
   MEMBER_DISCOUNT_PERCENT,
@@ -209,6 +214,7 @@ const pages = [
   ["3d-tisk.html", "print3d"],
   ["3d-tisk-na-zakazku.html", "print3d-custom"],
   ["klicenka-na-prani.html", "keychain"],
+  ["pastelkovnik-na-prani.html", "pencil"],
   ["recenze.html", "review"],
   ["kosik.html", "cart"],
   ["pokladna.html", "checkout"],
@@ -278,21 +284,25 @@ for (const [file, page, product, post] of pages) {
   );
   if (!["admin", "workshop"].includes(page)) {
     // Sun catcher product pages highlight "Lapače slunce" in the menu, not "Svíčky".
-    const navPage = product && isSuncatcher(product) ? "suncatchers" : page;
+    const navPage =
+      product && isSuncatcher(product)
+        ? "suncatchers"
+        : product && isPrint3d(product)
+          ? "print3d"
+          : page;
     html = slot(html, "site-header", renderHeader(navPage, { live }));
     html = slot(html, "site-footer", renderFooter());
     if (page === "home") {
-      html = slot(
-        html,
-        "home-products",
-        products.filter(isCandle).map(productCard).join(""),
-      );
       html = html.replace(
         /(<section[^>]*id="otazky"[^>]*>)[\s\S]*?(<\/section>)/,
-        (_, open, close) => open + renderFAQ(faqs) + close,
+        (_, open, close) => open + renderFAQ(homeFaqs) + close,
       );
     }
     if (page === "shop") {
+      html = html.replace(
+        /(<section[^>]*id="svicky-otazky"[^>]*>)[\s\S]*?(<\/section>)/,
+        (_, open, close) => open + renderFAQ(candleFaqs) + close,
+      );
       html = slot(
         html,
         "shop-products",
@@ -361,6 +371,7 @@ for (const [file, page, product, post] of pages) {
       "print3d",
       "print3d-custom",
       "keychain",
+      "pencil",
       "product",
       "terms",
       "privacy",
@@ -382,7 +393,7 @@ await write(
   "404.html",
   withFonts(
     cleanLinks(
-      `<!doctype html><html lang="cs">${renderHead({ meta: notFoundMeta, page: "notfound", script: scripts.public, stylesheet, live, gaId })}<body data-page="notfound"><div id="site-header">${renderHeader("notfound", { live })}</div><main id="main" class="container page-main empty-state"><h1>Tahle stránka tu není.</h1><p>Zkuste moji aktuální nabídku svíček.</p><a class="button" href="/obchod">Zpět ke svíčkám →</a></main><div id="site-footer">${renderFooter()}</div><div id="toast" role="status"></div></body></html>`,
+      `<!doctype html><html lang="cs">${renderHead({ meta: notFoundMeta, page: "notfound", script: scripts.public, stylesheet, live, gaId })}<body data-page="notfound"><div id="site-header">${renderHeader("notfound", { live })}</div><main id="main" class="container page-main empty-state"><h1>Tahle stránka tu není.</h1><p>Zkuste moji aktuální nabídku.</p><a class="button" href="/">Zpět na úvod →</a></main><div id="site-footer">${renderFooter()}</div><div id="toast" role="status"></div></body></html>`,
     ),
   ),
 );
@@ -398,7 +409,7 @@ await write(
   "llms.txt",
   `# LOOMOS
 
-> ${brand.description}
+> ${brandDescription}
 
 ${
   live
@@ -411,19 +422,23 @@ ${
 - Kontakt: ${brand.email}
 
 ## Ověřené informace
+- 3D tisk: klíčenky se jménem a zakázkové výrobky (PLA, PETG, ABS, ASA, TPU, vícebarevný tisk). Pastelkovníky se jménem: 3 přihrádky 349 Kč, 4 přihrádky 399 Kč.
 - Svíčky: sójový vosk, čiré sklo, dřevěný knot, vonné oleje z Velké Británie s certifikátem IFRA.
 - Malá svíčka: sklenice 20 cl, cca 180 g vosku, křížový dřevěný knot, hoří orientačně ±50 h. Velká svíčka: sklenice 30 cl, cca 220 g vosku, plochý dřevěný knot, hoří orientačně ±60 h.
 - Lapače slunce: nálepky na okno z duhové fólie; od 2 kusů nižší cena za kus, motivy lze kombinovat. Lapač na přání podle fotky.
-- 3D tisk: hotové výrobky i menší zakázková výroba (PLA, PETG, ABS, ASA, TPU, vícebarevný tisk).
 - Platba převodem s QR kódem, odeslání zpravidla do 5 pracovních dnů po zaplacení.
 - Doprava: Zásilkovna, Balíkovna, osobní odběr; od ${FREE_SHIPPING_FROM} Kč zdarma. Registrovaní zákazníci mají ${MEMBER_DISCOUNT_PERCENT} % slevu.
 
 ## Stránky
 - [Úvod a časté otázky](${siteUrl}/)
-- [Sójové svíčky](${siteUrl}/obchod)
+- [3D tisk — hotové výrobky a zakázky](${siteUrl}/3d-tisk)
+- [Klíčenky se jménem](${siteUrl}/klicenka-na-prani)
+- [Pastelkovníky se jménem](${siteUrl}/pastelkovnik-na-prani)
+- [3D tisk na zakázku](${siteUrl}/3d-tisk-na-zakazku)
 - [Lapače slunce — duhové nálepky na okno](${siteUrl}/lapace-slunce)
 - [Lapač slunce na přání podle fotky](${siteUrl}/poptavka)
-- [3D tisk — hotové výrobky a zakázky](${siteUrl}/3d-tisk)
+- [Polepy a potisky — připravuji](${siteUrl}/#polepy)
+- [Sójové svíčky](${siteUrl}/obchod)
 - [Dárek pro ni](${siteUrl}/darek-pro-ni)
 - [Dárek pro něj](${siteUrl}/darek-pro-nej)
 - [Složení a bezpečnost svíček](${siteUrl}/slozeni-a-bezpecnost)
@@ -449,7 +464,7 @@ ${products
   .join("\n")}
 
 ## Časté otázky
-${faqs.map((f) => `### ${f.question}\n${f.answer}`).join("\n\n")}
+${[...homeFaqs, ...candleFaqs].map((f) => `### ${f.question}\n${f.answer}`).join("\n\n")}
 `,
 );
 await write(

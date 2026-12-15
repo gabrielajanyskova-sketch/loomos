@@ -4398,10 +4398,10 @@ aside nav .ico {
   flex-shrink: 0;
 }
 
-/* 3D collection: two entry cards, like the shop's product cards. */
+/* 3D collection: offer cards and upcoming collection. */
 .print3d-categories {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: 900px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 1120px;
   margin-top: 28px;
 }
 .print3d-categories .product-image {
@@ -4422,8 +4422,299 @@ aside nav .ico {
   height: 58px;
   color: var(--copper-light);
 }
+@media (min-width: 641px) and (max-width: 900px) {
+  .print3d-categories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 640px) {
   .print3d-categories {
     grid-template-columns: 1fr;
   }
+}
+
+/* New 3D-first homepage; existing storefront components and brand remain intact. */
+.loomos-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+  padding-top: clamp(35px, 6vw, 76px);
+  padding-bottom: clamp(38px, 6vw, 76px);
+  border-bottom: 1px solid var(--line);
+}
+.loomos-hero h1 {
+  font-size: clamp(48px, 5.2vw, 82px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  margin: 18px 0 23px;
+}
+.loomos-hero-copy > p {
+  max-width: 470px;
+  font-size: 15px;
+  line-height: 1.8;
+}
+.loomos-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+  margin-top: 24px;
+}
+.loomos-hero-copy > .loomos-mini {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 23px 0 0;
+}
+.loomos-hero-image {
+  position: relative;
+  margin: 0;
+  background: #e9d8c8;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  border-radius: 3px;
+}
+.loomos-hero-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  object-fit: contain;
+}
+.loomos-hero-image figcaption {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  color: #24211f;
+  background: #f4ede6e8;
+  font-size: 10px;
+  padding: 5px 8px;
+}
+.loomos-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.loomos-feature {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  border-radius: 3px;
+}
+.loomos-feature-image {
+  position: relative;
+  background: #aaa7a2;
+}
+.loomos-feature-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  object-fit: contain;
+}
+.loomos-status {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 6px 10px;
+  background: #171614e8;
+  color: var(--text);
+  font-size: 11px;
+}
+.loomos-feature-body {
+  padding: 24px;
+}
+.loomos-feature h3,
+.loomos-collection h3 {
+  font-size: clamp(25px, 3vw, 34px);
+  margin: 0 0 8px;
+}
+.loomos-feature p,
+.loomos-collection p {
+  line-height: 1.7;
+  margin: 0;
+}
+.loomos-custom {
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: clamp(25px, 4vw, 50px);
+  min-height: 280px;
+  background: #242c27;
+}
+.loomos-custom-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 380px;
+}
+.loomos-custom-copy .button {
+  margin-top: 24px;
+}
+.loomos-cube {
+  position: absolute;
+  right: -24px;
+  bottom: -27px;
+  width: 190px;
+  height: 190px;
+  color: #9daea22b;
+  pointer-events: none;
+}
+.loomos-collection-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.loomos-collection {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow: hidden;
+  border-radius: 3px;
+  color: inherit;
+  text-decoration: none;
+}
+a.loomos-collection:hover {
+  border-color: var(--copper);
+}
+.loomos-collection > img,
+.loomos-polepy-visual {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+}
+.loomos-collection > div:last-child {
+  padding: 19px 21px 23px;
+  flex-grow: 1;
+}
+.loomos-collection p {
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+.loomos-polepy-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #322c35;
+  color: #d3b6cd;
+}
+.loomos-polepy-visual .ico {
+  width: 58px;
+  height: 58px;
+}
+.loomos-coming {
+  display: inline-block;
+  color: var(--copper-light);
+  font-size: 12px;
+  font-weight: 500;
+}
+@media (max-width: 760px) {
+  .loomos-hero,
+  .loomos-feature-grid,
+  .loomos-collection-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .loomos-hero-image img {
+    aspect-ratio: 2 / 1;
+    object-fit: contain;
+  }
+  .loomos-hero h1 {
+    font-size: clamp(42px, 11vw, 64px);
+  }
+  .loomos-actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .loomos-custom {
+    min-height: 245px;
+  }
+}
+
+@font-face {
+  font-family: "Pacifico";
+  src: url("/assets/fonts/keychain/pacifico-v1.ttf") format("truetype");
+  font-display: swap;
+}
+.pencil-card-cta {
+  margin-top: 20px;
+}
+.pencil-product-photo {
+  overflow: hidden;
+  position: relative;
+  margin: 0 0 24px;
+  border-radius: 3px;
+  background: #e8dfd3;
+}
+.pencil-product-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pencil-product-photo figcaption {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: #171614e8;
+  color: var(--text);
+  padding: 4px 8px;
+  font-size: 10px;
+}
+.pencil-preview {
+  padding: 24px 12px 12px;
+  background: #f2e9df;
+  border-radius: 3px;
+  color: #24211f;
+}
+.pencil-top {
+  width: 82%;
+  height: 45px;
+  margin: 0 auto;
+  display: flex;
+  gap: 5px;
+  padding: 5px;
+  border-radius: 9px 9px 0 0;
+  background: var(--swatch);
+}
+.pencil-top span {
+  flex: 1;
+  background: #12121255;
+  border: 1px solid #ffffff36;
+  border-radius: 3px 3px 0 0;
+}
+.pencil-front {
+  width: 82%;
+  max-width: 430px;
+  min-height: 100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 0 7px 7px;
+  background: var(--swatch);
+  box-shadow: 0 7px 13px #00000022;
+}
+.pencil-top {
+  max-width: 430px;
+}
+.pencil-name {
+  font-family: "Pacifico", cursive;
+  color: var(--swatch);
+  font-size: clamp(24px, 4vw, 54px);
+  text-align: center;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  padding: 4px 5px 13px;
+  text-shadow: 0 2px 2px #00000036;
+}
+.pencil-form fieldset small {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+}
+.loomos-feature-image:has(img[src*="pastelkovnik-foto"]) img {
+  object-fit: cover;
+  aspect-ratio: 1.85;
 }

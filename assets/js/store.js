@@ -1,5 +1,7 @@
+import { PENCIL_ID, pencilKey, pencilLine } from "./pastelkovnik-config.mjs";
 import { KEYCHAIN_ID, keychainKey, keychainLine } from "./keychain-config.mjs";
-import { faqs, packeta } from "./site.mjs";
+import { packeta } from "./site.mjs";
+import { homeFaqs, candleFaqs } from "./loomos-copy.mjs";
 import {
   money,
   esc,
@@ -121,7 +123,9 @@ const updateCount = () =>
 const lineKey = (i) =>
   i.id === KEYCHAIN_ID
     ? keychainKey(i.config)
-    : i.id + "::" + (i.variant ?? "mala");
+    : i.id === PENCIL_ID
+      ? pencilKey(i.config)
+      : i.id + "::" + (i.variant ?? "mala");
 const variantOf = (p, id) =>
   p.variants?.find((v) => v.id === (id || "mala")) || null;
 const stockOf = (p, variantId) => {
@@ -132,6 +136,7 @@ function lines() {
   return cart
     .map((i) => {
       if (i.id === KEYCHAIN_ID) return keychainLine(i);
+      if (i.id === PENCIL_ID) return pencilLine(i);
       const p = products.find((p) => p.id === i.id);
       if (!p) return null;
       const v = variantOf(p, i.variant);
@@ -158,7 +163,9 @@ if (!$("#site-header").children.length)
 if (!$("#site-footer").children.length)
   $("#site-footer").innerHTML = renderFooter();
 if ($("#otazky") && !$("#otazky").children.length)
-  $("#otazky").innerHTML = renderFAQ(faqs);
+  $("#otazky").innerHTML = renderFAQ(homeFaqs);
+if ($("#svicky-otazky") && !$("#svicky-otazky").children.length)
+  $("#svicky-otazky").innerHTML = renderFAQ(candleFaqs);
 updateCount();
 const closeMenu = () => {
   $("#navigation").classList.remove("open");
@@ -671,18 +678,18 @@ function upsellBlock(t) {
 function renderCart() {
   const el = $("#cart-content");
   if (!lines().length) {
-    el.innerHTML = `<div class="empty-state"><span class="tiny-star">${icon("sparkle")}</span><h2>Vaše chvíle teprve čeká.</h2><p>Košík je zatím prázdný. Najděte si vůni, která vám sedne.</p><a class="button" href="/obchod.html">Prohlédnout svíčky →</a></div>`;
+    el.innerHTML = `<div class="empty-state"><span class="tiny-star">${icon("sparkle")}</span><h2>Vaše chvíle teprve čeká.</h2><p>Košík je zatím prázdný. Vyberte si vlastní 3D výrobek nebo další tvorbu LOOMOS.</p><a class="button" href="/">Prohlédnout nabídku →</a></div>`;
     return;
   }
   const t = pricing();
   el.innerHTML = `<div class="cart-layout"><section aria-label="Položky košíku">${t.lines
     .map(
       (l) =>
-        `<article class="cart-item"><a href="${l.id === KEYCHAIN_ID ? "/klicenka-na-prani" : "/produkty/" + encodeURIComponent(l.id) + ".html"}">${((src) => (src ? `<img class="cart-thumb" src="${esc(src)}" width="90" height="105" loading="lazy" decoding="async" alt="${esc(l.name)}">` : '<span class="cart-thumb rainbow-fill" aria-hidden="true"></span>'))(thumbSrc(products.find((p) => p.id === l.id) || {}))}</a><div><h3><a href="${l.id === KEYCHAIN_ID ? "/klicenka-na-prani" : "/produkty/" + encodeURIComponent(l.id) + ".html"}">${esc(l.name)}</a></h3><p>${money(l.unit)} / ks${l.unit !== l.listUnit ? ` <s>${money(l.listUnit)}</s>` : ""}</p>${l.bulk && l.bulkCount < l.bulk.min_qty ? `<p class="bulk-note">Od ${l.bulk.min_qty} ks (motivy lze kombinovat) jen ${money(l.bulk.price)} / ks — přidejte ještě ${l.bulk.min_qty - l.bulkCount} ks.</p>` : l.bulk ? `<p class="bulk-note">Množstevní cena ${money(l.bulk.price)} / ks ✓</p>` : ""}<div class="quantity"><button data-qty="${esc(l.key)}" data-delta="-1" aria-label="Ubrat ${esc(l.name)}" ${l.qty === 1 ? "disabled" : ""}>−</button><output>${l.qty}</output><button data-qty="${esc(l.key)}" data-delta="1" aria-label="Přidat ${esc(l.name)}" ${l.qty === MAX_QTY ? "disabled" : ""}>＋</button></div></div><div><span class="price">${money(l.total)}</span>${l.total !== l.listUnit * l.qty ? `<s class="old-price">${money(l.listUnit * l.qty)}</s>` : ""}<button class="remove" data-remove="${esc(l.key)}" aria-label="Odebrat ${esc(l.name)}">Odebrat</button></div></article>`,
+        `<article class="cart-item"><a href="${l.id === KEYCHAIN_ID ? "/klicenka-na-prani" : l.id === PENCIL_ID ? "/pastelkovnik-na-prani" : "/produkty/" + encodeURIComponent(l.id) + ".html"}">${((src) => (src ? `<img class="cart-thumb" src="${esc(src)}" width="90" height="105" loading="lazy" decoding="async" alt="${esc(l.name)}">` : '<span class="cart-thumb rainbow-fill" aria-hidden="true"></span>'))(l.id === PENCIL_ID ? "/assets/img/pastelkovnik-foto.webp" : l.id === KEYCHAIN_ID ? "/assets/img/klicenka-valentynka.webp" : thumbSrc(products.find((p) => p.id === l.id) || {}))}</a><div><h3><a href="${l.id === KEYCHAIN_ID ? "/klicenka-na-prani" : l.id === PENCIL_ID ? "/pastelkovnik-na-prani" : "/produkty/" + encodeURIComponent(l.id) + ".html"}">${esc(l.name)}</a></h3><p>${money(l.unit)} / ks${l.unit !== l.listUnit ? ` <s>${money(l.listUnit)}</s>` : ""}</p>${l.bulk && l.bulkCount < l.bulk.min_qty ? `<p class="bulk-note">Od ${l.bulk.min_qty} ks (motivy lze kombinovat) jen ${money(l.bulk.price)} / ks — přidejte ještě ${l.bulk.min_qty - l.bulkCount} ks.</p>` : l.bulk ? `<p class="bulk-note">Množstevní cena ${money(l.bulk.price)} / ks ✓</p>` : ""}<div class="quantity"><button data-qty="${esc(l.key)}" data-delta="-1" aria-label="Ubrat ${esc(l.name)}" ${l.qty === 1 ? "disabled" : ""}>−</button><output>${l.qty}</output><button data-qty="${esc(l.key)}" data-delta="1" aria-label="Přidat ${esc(l.name)}" ${l.qty === MAX_QTY ? "disabled" : ""}>＋</button></div></div><div><span class="price">${money(l.total)}</span>${l.total !== l.listUnit * l.qty ? `<s class="old-price">${money(l.listUnit * l.qty)}</s>` : ""}<button class="remove" data-remove="${esc(l.key)}" aria-label="Odebrat ${esc(l.name)}">Odebrat</button></div></article>`,
     )
     .join(
       "",
-    )}${upsellBlock(t)}<a class="text-link spaced-top" href="/obchod.html">← Pokračovat v nákupu</a></section>${summary()}</div>`;
+    )}${upsellBlock(t)}<a class="text-link spaced-top" href="/">← Pokračovat v nákupu</a></section>${summary()}</div>`;
   paintProgress();
 }
 $("#cart-content")?.addEventListener("click", (e) => {
@@ -922,7 +929,7 @@ function renderCheckout() {
       code = null;
       store.set(codeKey, null);
       persist();
-      el.innerHTML = `<div class="success-panel"><span class="tiny-star">${icon("sparkle")}</span><h2>Děkuji, objednávka ${esc(result.number)} je přijatá.</h2><p>Potvrzení jsem poslala na ${esc(f.email)}.${result.pricing.savings ? ` Ušetřili jste ${money(result.pricing.savings)}.` : ""}</p>${paymentBlock(result.payment, result.test)}<p><a class="text-link" href="/objednavka.html?t=${encodeURIComponent(result.token)}">Stránka objednávky — sem se můžete kdykoli vrátit →</a></p><a href="/obchod.html" class="button">Zpět ke svíčkám →</a></div>`;
+      el.innerHTML = `<div class="success-panel"><span class="tiny-star">${icon("sparkle")}</span><h2>Děkuji, objednávka ${esc(result.number)} je přijatá.</h2><p>Potvrzení jsem poslala na ${esc(f.email)}.${result.pricing.savings ? ` Ušetřili jste ${money(result.pricing.savings)}.` : ""}</p>${paymentBlock(result.payment, result.test)}<p><a class="text-link" href="/objednavka.html?t=${encodeURIComponent(result.token)}">Stránka objednávky — sem se můžete kdykoli vrátit →</a></p><a href="/" class="button">Zpět k nabídce →</a></div>`;
       const heading = $(".success-panel h2", el);
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
@@ -1162,7 +1169,6 @@ async function init() {
   if (page === "withdrawal") return renderWithdrawal();
   if (!loaded) {
     const target =
-      $("#home-products") ||
       $("#shop-products") ||
       $("#product-detail") ||
       $("#cart-content") ||
@@ -1175,7 +1181,7 @@ async function init() {
   products = loaded;
   const before = cart.length;
   cart = cart.filter((i) => {
-    if (i.id === KEYCHAIN_ID) return true;
+    if (i.id === KEYCHAIN_ID || i.id === PENCIL_ID) return true;
     const p = products.find((p) => p.id === i.id);
     return (
       p &&
@@ -1190,8 +1196,6 @@ async function init() {
     toast("Košík byl aktualizován podle aktuální nabídky.");
   }
   const candles = products.filter(isCandle);
-  if (page === "home")
-    $("#home-products").innerHTML = candles.map(productCard).join("");
   if (page === "gifts-her" || page === "gifts-him") {
     const who = page === "gifts-her" ? "pro-ni" : "pro-nej";
     $("#gift-products").innerHTML = asTopLevel(
@@ -1358,6 +1362,28 @@ async function init() {
         else cart.push({ id: KEYCHAIN_ID, variant: "", qty, config });
         persist();
         toast("Klíčenka je v košíku.");
+      },
+      availability.available,
+    );
+  }
+  if (page === "pencil" && $("#pastelkovnik-konfigurator")) {
+    const { mountPencil } = await import("./pastelkovnik-ui.mjs");
+    const box = $("#pastelkovnik-konfigurator");
+    const availability = await api("keychain-colors").catch(() => null);
+    if (!availability || !Array.isArray(availability.available)) {
+      box.querySelector("p:last-child").textContent =
+        "Dostupnost barev se nepodařilo načíst. Obnovte prosím stránku.";
+      return;
+    }
+    mountPencil(
+      box,
+      (config, qty) => {
+        const key = pencilKey(config),
+          item = cart.find((i) => lineKey(i) === key);
+        if (item) item.qty = Math.min(MAX_QTY, item.qty + qty);
+        else cart.push({ id: PENCIL_ID, variant: "", qty, config });
+        persist();
+        toast("Pastelkovník je v košíku.");
       },
       availability.available,
     );

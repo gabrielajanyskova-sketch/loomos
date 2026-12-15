@@ -1,4 +1,5 @@
 import test from "node:test";
+import { seller } from "../assets/js/site.mjs";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -10,13 +11,25 @@ execFileSync(process.execPath, ["scripts/build.mjs"], {
 });
 const read = (file) =>
   readFileSync(new URL("../dist/" + file, import.meta.url), "utf8");
-test("public build includes searchable HTML and exactly seven selectable cards", () => {
+test("public build promotes 3D and preserves all seven selectable candle cards in the candle shop", () => {
   const home = read("index.html");
-  assert.equal((home.match(/class="product-card[ "]/g) || []).length, 7);
-  assert.equal((home.match(/data-card-size=/g) || []).length, 7);
-  assert.match(home, /Okurka, zázvor a máta/);
+  assert.match(home, /PERSONALIZOVANÝ 3D TISK/);
+  assert.match(home, /href="\/klicenka-na-prani"/);
+  assert.match(home, /Pastelkovníky se jménem/);
+  assert.match(home, /href="\/pastelkovnik-na-prani"/);
+  assert.match(read("pastelkovnik-na-prani.html"), /3 přihrádky 349 Kč/);
+  assert.ok(home.indexOf('id="3d-tvorba"') < home.indexOf('id="svicky"'));
+  assert.match(home, /id="polepy"/);
+  assert.equal((home.match(/class="product-card[ "]/g) || []).length, 0);
+  const candles = read("obchod.html");
+  assert.equal((candles.match(/class="product-card[ "]/g) || []).length, 7);
+  assert.equal((candles.match(/data-card-size=/g) || []).length, 7);
+  assert.match(candles, /Okurka, zázvor a máta/);
   assert.match(home, /FAQPage/);
-  assert.match(home, /imagesrcset=/);
+  assert.match(
+    home,
+    /rel="preload" as="image" href="\/assets\/img\/klicenka-valentynka\.webp"/,
+  );
   assert.match(home, /favicon-48\.png/);
   assert.ok(!home.includes("candle-editorial.png"));
   assert.match(home, /name="robots" content="noindex,follow"/);
@@ -25,10 +38,7 @@ test("public build includes searchable HTML and exactly seven selectable cards",
   assert.match(detail, /BreadcrumbList/);
   assert.match(detail, /"@type":"Product"/);
   // GPSR: manufacturer and product identification on the product page.
-  assert.match(
-    detail,
-    /Výrobce:<\/strong> Gabriela Janýšková, Starojická Lhota 45/,
-  );
+  assert.ok(detail.includes("Výrobce:</strong> " + seller.name + ", " + seller.street));
 });
 test("deployment output never contains source, database, tests, secrets or old images", () => {
   for (const path of [
@@ -61,7 +71,7 @@ test("deployment output never contains source, database, tests, secrets or old i
 });
 test("sitemap points only to real indexable content routes on the future domain", () => {
   const xml = read("sitemap.xml");
-  assert.equal((xml.match(/<loc>/g) || []).length, 49);
+  assert.equal((xml.match(/<loc>/g) || []).length, 50);
   assert.match(xml, /https:\/\/loomos.cz\/blog\/</);
   assert.match(
     xml,

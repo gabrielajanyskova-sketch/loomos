@@ -44,13 +44,13 @@ export async function assertAvailableColors(db, lines) {
     if (!OFFERED_FONT_IDS.includes(c.font))
       fail(
         409,
-        "Toto písmo již není v nabídce. Odeberte klíčenku z košíku a vyberte jiné písmo.",
+        "Toto písmo již není v nabídce. Odeberte výrobek z košíku a vyberte jiné písmo.",
       );
     for (const id of [c.base, c.letter]) {
       if (!available.includes(id))
         fail(
           409,
-          `Barva ${COLORS[id]?.[0] || id} již není dostupná. Odeberte klíčenku z košíku a vyberte jinou barvu.`,
+          `Barva ${COLORS[id]?.[0] || id} již není dostupná. Odeberte výrobek z košíku a vyberte jinou barvu.`,
         );
     }
   }
