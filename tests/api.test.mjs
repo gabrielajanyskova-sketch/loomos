@@ -1412,6 +1412,51 @@ test("personalised keychain checkout validates data, authoritative price and sto
   );
 });
 
+test("personalised pencil holder checkout persists the selected configuration and creates matching QR and emails", async () => {
+  const call = client(shop.url);
+  const item = {
+    id: "pastelkovnik-na-prani",
+    variant: "",
+    qty: 1,
+    price: 1,
+    config: { name: "Eliáš", pockets: 4, base: "blue", letter: "white" },
+  };
+  const created = await call(
+    "/api/orders",
+    order({
+      items: [item],
+      shipping: "pickup",
+      email: "pastelkovnik@example.com",
+    }),
+  );
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const o = created.body;
+  assert.equal(o.pricing.total, 399);
+  assert.equal(o.payment.vs, o.number);
+  assert.match(o.payment.spayd, /AM:399\.00\*CC:CZK\*X-VS:/);
+  const expected = { ...item.config, font: "pacifico" };
+  assert.deepEqual(o.items[0].config, expected);
+  const qr = await call(`/api/qr?t=${o.token}`);
+  assert.equal(qr.status, 200);
+  assert.deepEqual([...new Uint8Array(qr.body).slice(0, 4)], [137, 80, 78, 71]);
+  const saved = (await (await admin())("/api/admin/orders")).body.find(
+    (row) => row.number === o.number,
+  );
+  assert.deepEqual(saved.items[0].config, expected);
+  const mail = await mailTo("pastelkovnik@example.com", new RegExp(o.number));
+  assert.ok(mail.body.text.includes("Eliáš"));
+  assert.ok(mail.body.html.includes(`/api/qr?t=${o.token}`));
+  await mailTo("info@loomos.cz", new RegExp(`Nová objednávka ${o.number}`));
+  const bad = await call(
+    "/api/orders",
+    order({
+      items: [{ ...item, config: { ...item.config, pockets: 5 } }],
+      shipping: "pickup",
+    }),
+  );
+  assert.equal(bad.status, 400);
+});
+
 test("admin can hide filament colors and checkout rejects stale custom carts", async () => {
   const call = client(shop.url);
   const a = await admin();

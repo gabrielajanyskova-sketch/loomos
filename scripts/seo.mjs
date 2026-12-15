@@ -1,5 +1,9 @@
 import { brand, seller } from "../assets/js/site.mjs";
-import { brandDescription, homeFaqs } from "../assets/js/loomos-copy.mjs";
+import {
+  brandDescription,
+  homeFaqs,
+  personalizedProducts,
+} from "../assets/js/loomos-copy.mjs";
 import {
   CATEGORY_LABEL,
   isCandle,
@@ -56,7 +60,7 @@ const titles = {
   "gifts-him": "Dárek pro něj — pánské vonné svíčky | LOOMOS",
   inquiry: "Lapač slunce na přání s vaším motivem | LOOMOS",
   print3d: "3D tisk — hotové výrobky i zakázková výroba | LOOMOS",
-  "print3d-custom": "3D tisk na zakázku | LOOMOS",
+  "print3d-custom": "3D tisk na zakázku – Nový Jičín a celá ČR | LOOMOS",
   keychain: "Klíčenka se jménem na přání | LOOMOS",
   pencil: "Pastelkovník se jménem na přání | LOOMOS",
   cart: "Váš košík | LOOMOS",
@@ -85,11 +89,9 @@ const descriptions = {
   print3d:
     "3D tisk LOOMOS: hotové výrobky i menší zakázková výroba z PLA, PETG, ABS, ASA nebo TPU, i vícebarevně — dárek se jménem, figurka, držák či náhradní díl.",
   "print3d-custom":
-    "Pošlete mi svůj vlastní nápad na 3D tisk. Návrh, cena a termín na míru.",
-  keychain:
-    "Dvoubarevná klíčenka s vlastním jménem, výběrem písma a velikosti. Od 99 Kč.",
-  pencil:
-    "3D tištěný pastelkovník na přání, výběr jména a dvou barev. 3 přihrádky 349 Kč, 4 přihrádky 399 Kč.",
+    "Zakázkový 3D tisk ve Starojické Lhotě u Nového Jičína. Pošlete model nebo nápad, domluvíme materiál, cenu i termín. Doručení po celé ČR.",
+  keychain: `Dvoubarevná klíčenka s vlastním jménem, výběrem písma a velikosti. Od ${Math.min(...personalizedProducts.keychain.options.map((o) => o.price))} Kč.`,
+  pencil: `3D tištěný pastelkovník na přání, výběr jména a dvou barev. ${personalizedProducts.pencil.options.map((o) => `${o.name} ${o.price} Kč`).join(", ")}.`,
   "gifts-her":
     "Tip na dárek pro ni: ručně vyráběné sójové svíčky s vanilkovými, květinovými i svěžími vůněmi. Pro ženu, přítelkyni i mámu k Vánocům nebo narozeninám.",
   "gifts-him":
@@ -201,42 +203,119 @@ export function metadata({
     inLanguage: brand.language,
     isPartOf: { "@id": website["@id"] },
     about: { "@id": organization["@id"] },
-    primaryImageOfPage: {
-      "@type": "ImageObject",
-      url: siteUrl + pageImage(page).path,
-      width: pageImage(page).width,
-      height: pageImage(page).height,
-    },
+  };
+  const personal = personalizedProducts[page];
+  const share =
+    product && builtinPhotos(product).length
+      ? {
+          path: builtinPhotos(product)[0],
+          type: "image/webp",
+          alt: product.name,
+          width: 960,
+          height: isCandle(product) ? 960 : 1280,
+        }
+      : pageImage(page);
+  webPage.primaryImageOfPage = {
+    "@type": "ImageObject",
+    url: new URL(share.path, siteUrl).href,
+    width: share.width,
+    height: share.height,
   };
   const graph = [organization, website, webPage];
-  if (page === "home")
+  if (page === "home" || personal)
     graph.push({
       "@type": "FAQPage",
-      "@id": canonical + "#otazky",
+      "@id": canonical + (personal ? "#produkt-otazky" : "#otazky"),
       inLanguage: brand.language,
-      mainEntity: homeFaqs.map((f) => ({
+      mainEntity: (personal?.faqs || homeFaqs).map((f) => ({
         "@type": "Question",
         name: f.question,
         acceptedAnswer: { "@type": "Answer", text: f.answer },
       })),
     });
+  if (personal) {
+    // One configurable item, no separately addressable variants. AggregateOffer
+    // honestly describes the price range without stating unsupported stock levels.
+    const prices = personal.options.map((o) => o.price);
+    graph.push({
+      "@type": "Product",
+      "@id": canonical + "#product",
+      name: personal.name,
+      description: personal.description,
+      url: canonical,
+      sku: path.slice(1),
+      category: personal.category,
+      image: [
+        {
+          "@type": "ImageObject",
+          url: new URL(share.path, siteUrl).href,
+          caption: share.alt,
+          width: share.width,
+          height: share.height,
+        },
+      ],
+      brand: { "@type": "Brand", name: brand.name },
+      manufacturer: { "@id": organization["@id"] },
+      ...(personal.material ? { material: personal.material } : {}),
+      offers: {
+        "@type": "AggregateOffer",
+        url: canonical,
+        priceCurrency: "CZK",
+        lowPrice: Math.min(...prices),
+        highPrice: Math.max(...prices),
+        offerCount: prices.length,
+        seller: { "@id": organization["@id"] },
+      },
+    });
+    webPage["@type"] = "ItemPage";
+    webPage.mainEntity = { "@id": canonical + "#product" };
+  }
+  if (page === "print3d-custom") {
+    graph.push({
+      "@type": "Service",
+      "@id": canonical + "#service",
+      name: "3D tisk na zakázku",
+      serviceType: "Zakázkový 3D tisk",
+      description,
+      provider: { "@id": organization["@id"] },
+      url: canonical,
+      areaServed: { "@type": "Country", name: "Česká republika" },
+    });
+    webPage.mainEntity = { "@id": canonical + "#service" };
+  }
   const listed = {
     shop: isCandle,
     suncatchers: isSuncatcher,
     print3d: isPrint3d,
   }[page];
-  if (listed && products.some(listed))
+  if (listed && (products.some(listed) || page === "print3d")) {
+    const entries = [
+      ...(page === "print3d"
+        ? Object.entries(personalizedProducts).map(([type, info]) => ({
+            name: info.name,
+            url:
+              siteUrl +
+              (type === "keychain"
+                ? "/klicenka-na-prani"
+                : "/pastelkovnik-na-prani"),
+          }))
+        : []),
+      ...products
+        .filter(listed)
+        .map((p) => ({ name: p.name, url: siteUrl + "/produkty/" + p.id })),
+    ];
     graph.push({
       "@type": "ItemList",
       "@id": canonical + "#nabidka",
-      numberOfItems: products.filter(listed).length,
-      itemListElement: products.filter(listed).map((p, i) => ({
+      numberOfItems: entries.length,
+      itemListElement: entries.map((p, i) => ({
         "@type": "ListItem",
         position: i + 1,
         name: p.name,
-        url: siteUrl + "/produkty/" + p.id,
+        url: p.url,
       })),
     });
+  }
   if (product) {
     // Price, availability and rating are added when the page is served (src/server/product-schema.js).
     graph.push({
@@ -387,7 +466,7 @@ export function metadata({
     .replace(/</g, "\\u003c")
     .replace(/>/g, "\\u003e")
     .replace(/&/g, "\\u0026");
-  return { title, description, canonical, robots, json };
+  return { title, description, canonical, robots, json, share };
 }
 export function renderHead({
   meta,
@@ -398,14 +477,14 @@ export function renderHead({
   gaId = "",
 }) {
   const privatePage = privatePages.has(page);
-  const share = pageImage(page);
+  const share = meta.share || pageImage(page);
   const image = new URL(share.path, meta.canonical).href;
   return `<head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(meta.title)}</title><meta name="description" content="${esc(meta.description)}">
 <meta name="robots" content="${meta.robots}"><meta name="author" content="LOOMOS"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#171614"><meta name="color-scheme" content="dark"><meta name="shop-live" content="${live ? "1" : "0"}">${gaId ? `<meta name="ga-id" content="${esc(gaId)}">` : ""}
 <link rel="canonical" href="${esc(meta.canonical)}">
-<meta property="og:locale" content="cs_CZ"><meta property="og:site_name" content="LOOMOS"><meta property="og:type" content="${page === "product" ? "product" : page === "blog-post" ? "article" : "website"}"><meta property="og:title" content="${esc(meta.title)}"><meta property="og:description" content="${esc(meta.description)}"><meta property="og:url" content="${esc(meta.canonical)}"><meta property="og:image" content="${image}"><meta property="og:image:type" content="${share.type || "image/jpeg"}"><meta property="og:image:alt" content="${share.alt}"><meta property="og:image:width" content="${share.width}"><meta property="og:image:height" content="${share.height}">
+<meta property="og:locale" content="cs_CZ"><meta property="og:site_name" content="LOOMOS"><meta property="og:type" content="${["product", "keychain", "pencil"].includes(page) ? "product" : page === "blog-post" ? "article" : "website"}"><meta property="og:title" content="${esc(meta.title)}"><meta property="og:description" content="${esc(meta.description)}"><meta property="og:url" content="${esc(meta.canonical)}"><meta property="og:image" content="${image}"><meta property="og:image:type" content="${share.type || "image/jpeg"}"><meta property="og:image:alt" content="${share.alt}"><meta property="og:image:width" content="${share.width}"><meta property="og:image:height" content="${share.height}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(meta.title)}"><meta name="twitter:description" content="${esc(meta.description)}"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${share.alt}">
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/img/favicon-180.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/lora.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
