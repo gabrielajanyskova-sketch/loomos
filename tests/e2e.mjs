@@ -1,3 +1,5 @@
+import { seller } from "../assets/js/site.mjs";
+import { czechAccountToIban, formatIban } from "../assets/js/payment.mjs";
 /** Browser walk-through of the built site on Cloudflare Pages Functions (wrangler pages dev). */
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
@@ -37,6 +39,28 @@ try {
   const requests = [];
   page.on("request", (r) => requests.push(r.url()));
   await page.goto(base);
+  assert.match(await page.locator("h1").textContent(), /Vaše nápady/);
+  const photos = await page
+    .locator(".loomos-collection-media")
+    .evaluateAll((els) =>
+      els.map((el) => ({
+        w: el.getBoundingClientRect().width,
+        h: el.getBoundingClientRect().height,
+        top: el.getBoundingClientRect().top,
+      })),
+    );
+  assert.equal(photos.length, 3);
+  assert.ok(
+    photos.every(
+      (p) =>
+        Math.abs(p.h - photos[0].h) < 1 &&
+        Math.abs(p.w - photos[0].w) < 1 &&
+        Math.abs(p.top - photos[0].top) < 1,
+    ),
+  );
+
+  await page.screenshot({ path: path.join(artifacts, "home-desktop.png") });
+  await page.goto(base + "/obchod");
   await page.locator(".product-card").nth(3).waitFor();
   assert.equal(await page.locator(".product-card").count(), 7);
   // Wait until the catalog script has loaded (stock and member price are filled in).
@@ -51,7 +75,7 @@ try {
   });
   await okurka.locator("[data-card-price]", { hasText: "449" }).waitFor();
   await okurka.locator("[data-add]").click();
-  await page.screenshot({ path: path.join(artifacts, "home-desktop.png") });
+  await page.screenshot({ path: path.join(artifacts, "candles-desktop.png") });
 
   await page.goto(base + "/kosik");
   await page.locator(".cart-item").waitFor();
@@ -76,9 +100,10 @@ try {
   assert.ok(await page.locator("[name=payment][value=card]").isDisabled());
   await page.click("#place-order");
   await page.locator(".success-panel .qr svg").waitFor();
-  assert.match(
-    await page.locator(".payment-details").textContent(),
-    /CZ65 0800 0000 1920 0014 5399/,
+  assert.ok(
+    (await page.locator(".payment-details").textContent()).includes(
+      formatIban(czechAccountToIban(shop.env.BANK_ACCOUNT)),
+    ),
   );
   await page.screenshot({
     path: path.join(artifacts, "order-success.png"),
@@ -92,8 +117,13 @@ try {
   const noJs = await browser.newContext({ javaScriptEnabled: false });
   const plain = await noJs.newPage();
   await plain.goto(base);
+  assert.match(await plain.locator("h1").textContent(), /Vaše nápady/);
+  assert.equal(await plain.locator(".loomos-collection").count(), 3);
+  await plain.goto(base + "/obchod");
   assert.equal(await plain.locator(".product-card").count(), 7);
-  assert.match(await plain.locator(".footer-legal").textContent(), /19616295/);
+  assert.ok(
+    (await plain.locator(".footer-legal").textContent()).includes(seller.ico),
+  );
   await plain.goto(base + "/obchodni-podminky");
   assert.match(await plain.locator("h1").textContent(), /Obchodní/);
   await noJs.close();
@@ -139,7 +169,7 @@ try {
   await print.goto(base + "/3d-tisk");
   assert.equal(
     await print.locator(".print3d-categories .product-card").count(),
-    2,
+    3,
   );
   assert.equal(await print.locator("#inquiry-form, #kc-preview").count(), 0);
   await print.getByRole("link", { name: "Vytvořit klíčenku" }).click();
@@ -167,6 +197,66 @@ try {
     await print.locator("#inquiry-form [name=type]").inputValue(),
     "3d-tisk",
   );
+  await print.goto(base + "/pastelkovnik-na-prani");
+  await print.locator(".pencil-form").waitFor();
+  await print.evaluate(() => document.fonts.ready);
+  const canvas = print.locator(".pencil-preview canvas");
+  await print.locator(".pencil-form [name=name]").fill("Eliáš");
+  const originalRender = await canvas.evaluate((el) => el.toDataURL());
+  // Measure the blue printed body itself (not the canvas, sample photo or lettering).
+  const measureBody = () =>
+    canvas.evaluate((el) => {
+      const { width, height } = el;
+      const pixels = el.getContext("2d").getImageData(0, 0, width, height).data;
+      let left = width,
+        right = 0,
+        top = height,
+        bottom = 0;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const i = (y * width + x) * 4;
+          const [r, g, b] = [pixels[i], pixels[i + 1], pixels[i + 2]];
+          if (b > r + 40 && b > g + 40) {
+            left = Math.min(left, x);
+            right = Math.max(right, x);
+            top = Math.min(top, y);
+            bottom = Math.max(bottom, y);
+          }
+        }
+      }
+      return { width: right - left, height: bottom - top };
+    });
+  const narrow = await measureBody();
+  await print.locator(".pencil-form [name=pockets]").selectOption("4");
+  const wide = await measureBody();
+  assert.ok(
+    wide.width > 1.1 * narrow.width,
+    "four pockets appear visibly wider",
+  );
+  assert.ok(
+    Math.abs(wide.height - narrow.height) < 15,
+    "body height is unchanged at the same camera scale",
+  );
+  assert.notEqual(
+    await canvas.evaluate((el) => el.toDataURL()),
+    originalRender,
+  );
+  assert.match(await canvas.getAttribute("aria-label"), /Eliáš, 4 přihrádky/);
+  assert.match(
+    await print.locator(".pencil-form .kc-price").textContent(),
+    /399/,
+  );
+  await print.locator(".pencil-form button[type=submit]").click();
+  await print.goto(base + "/kosik");
+  await print
+    .locator('.cart-item h3 a[href="/pastelkovnik-na-prani"]')
+    .waitFor();
+  assert.match(
+    await print
+      .locator('.cart-item h3 a[href="/pastelkovnik-na-prani"]')
+      .textContent(),
+    /Eliáš/,
+  );
   await printContext.close();
 
   // Mobile layout never scrolls sideways.
@@ -181,6 +271,7 @@ try {
     "/obchod",
     "/3d-tisk",
     "/klicenka-na-prani",
+    "/pastelkovnik-na-prani",
     "/3d-tisk-na-zakazku",
     "/produkty/zazvor-zeleny-caj",
     "/kosik",

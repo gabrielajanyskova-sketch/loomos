@@ -1,4 +1,5 @@
-import { brand, faqs, seller } from "../assets/js/site.mjs";
+import { brand, seller } from "../assets/js/site.mjs";
+import { brandDescription, homeFaqs } from "../assets/js/loomos-copy.mjs";
 import {
   CATEGORY_LABEL,
   isCandle,
@@ -13,6 +14,26 @@ export const ogImage = {
   height: 630,
   alt: "Ilustrační sójová svíčka LOOMOS v čirém skle s dřevěným knotem",
 };
+const printOgImage = {
+  path: "/assets/img/klicenka-valentynka-bocni.webp",
+  width: 900,
+  height: 450,
+  alt: "Ilustrační návrh růžové klíčenky LOOMOS se jménem",
+  type: "image/webp",
+};
+const pencilOgImage = {
+  path: "/assets/img/pastelkovnik-foto.webp",
+  width: 1200,
+  height: 800,
+  alt: "Ilustrační vizualizace pastelkovníků Daniel a Dominik",
+  type: "image/webp",
+};
+const pageImage = (page) =>
+  page === "pencil"
+    ? pencilOgImage
+    : ["home", "print3d", "print3d-custom", "keychain"].includes(page)
+      ? printOgImage
+      : ogImage;
 const privatePages = new Set([
   "cart",
   "checkout",
@@ -27,7 +48,7 @@ const privatePages = new Set([
   "review",
 ]);
 const titles = {
-  home: "LOOMOS | Ručně vyráběné sójové svíčky s dřevěným knotem",
+  home: "LOOMOS | Personalizovaný 3D tisk, klíčenky a dárky na míru",
   shop: "Sójové svíčky — vůně pro vaše chvíle, dvě velikosti | LOOMOS",
   wholesale: "Spolupráce a zakázková tvorba | LOOMOS",
   suncatchers: "Lapače slunce — duhové nálepky na okno | LOOMOS",
@@ -37,6 +58,7 @@ const titles = {
   print3d: "3D tisk — hotové výrobky i zakázková výroba | LOOMOS",
   "print3d-custom": "3D tisk na zakázku | LOOMOS",
   keychain: "Klíčenka se jménem na přání | LOOMOS",
+  pencil: "Pastelkovník se jménem na přání | LOOMOS",
   cart: "Váš košík | LOOMOS",
   checkout: "Dokončení objednávky | LOOMOS",
   admin: "Administrace | LOOMOS",
@@ -66,6 +88,8 @@ const descriptions = {
     "Pošlete mi svůj vlastní nápad na 3D tisk. Návrh, cena a termín na míru.",
   keychain:
     "Dvoubarevná klíčenka s vlastním jménem, výběrem písma a velikosti. Od 99 Kč.",
+  pencil:
+    "3D tištěný pastelkovník na přání, výběr jména a dvou barev. 3 přihrádky 349 Kč, 4 přihrádky 399 Kč.",
   "gifts-her":
     "Tip na dárek pro ni: ručně vyráběné sójové svíčky s vanilkovými, květinovými i svěžími vůněmi. Pro ženu, přítelkyni i mámu k Vánocům nebo narozeninám.",
   "gifts-him":
@@ -88,6 +112,7 @@ const crumbs = {
   print3d: "3D tisk",
   "print3d-custom": "Na zakázku",
   keychain: "Klíčenka se jménem",
+  pencil: "Pastelkovník se jménem",
   "gifts-him": "Dárek pro něj",
   terms: "Obchodní podmínky",
   privacy: "Ochrana osobních údajů",
@@ -120,7 +145,7 @@ export function metadata({
       : titles[page];
   const description = product
     ? shorten(product.description, 158)
-    : post?.description || descriptions[page] || brand.description;
+    : post?.description || descriptions[page] || brandDescription;
   const robots =
     indexable && !privatePages.has(page)
       ? "index,follow,max-image-preview:large"
@@ -135,7 +160,7 @@ export function metadata({
       url: siteUrl + "/assets/img/favicon-512.png",
     },
     email: brand.email,
-    description: brand.description,
+    description: brandDescription,
     legalName: seller.name,
     identifier: { "@type": "PropertyValue", name: "IČO", value: seller.ico },
     address: {
@@ -178,9 +203,9 @@ export function metadata({
     about: { "@id": organization["@id"] },
     primaryImageOfPage: {
       "@type": "ImageObject",
-      url: siteUrl + ogImage.path,
-      width: ogImage.width,
-      height: ogImage.height,
+      url: siteUrl + pageImage(page).path,
+      width: pageImage(page).width,
+      height: pageImage(page).height,
     },
   };
   const graph = [organization, website, webPage];
@@ -189,7 +214,7 @@ export function metadata({
       "@type": "FAQPage",
       "@id": canonical + "#otazky",
       inLanguage: brand.language,
-      mainEntity: faqs.map((f) => ({
+      mainEntity: homeFaqs.map((f) => ({
         "@type": "Question",
         name: f.question,
         acceptedAnswer: { "@type": "Answer", text: f.answer },
@@ -331,7 +356,7 @@ export function metadata({
   }
   if (page !== "home" && !privatePages.has(page)) {
     const items = [{ name: "Domů", item: siteUrl + "/" }];
-    if (["keychain", "print3d-custom"].includes(page))
+    if (["keychain", "print3d-custom", "pencil"].includes(page))
       items.push({ name: "3D tisk", item: siteUrl + "/3d-tisk" });
     if (post) items.push({ name: "Blog", item: siteUrl + "/blog/" });
     if (product)
@@ -373,17 +398,18 @@ export function renderHead({
   gaId = "",
 }) {
   const privatePage = privatePages.has(page);
-  const image = new URL(ogImage.path, meta.canonical).href;
+  const share = pageImage(page);
+  const image = new URL(share.path, meta.canonical).href;
   return `<head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(meta.title)}</title><meta name="description" content="${esc(meta.description)}">
 <meta name="robots" content="${meta.robots}"><meta name="author" content="LOOMOS"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#171614"><meta name="color-scheme" content="dark"><meta name="shop-live" content="${live ? "1" : "0"}">${gaId ? `<meta name="ga-id" content="${esc(gaId)}">` : ""}
 <link rel="canonical" href="${esc(meta.canonical)}">
-<meta property="og:locale" content="cs_CZ"><meta property="og:site_name" content="LOOMOS"><meta property="og:type" content="${page === "product" ? "product" : page === "blog-post" ? "article" : "website"}"><meta property="og:title" content="${esc(meta.title)}"><meta property="og:description" content="${esc(meta.description)}"><meta property="og:url" content="${esc(meta.canonical)}"><meta property="og:image" content="${image}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:alt" content="${ogImage.alt}"><meta property="og:image:width" content="${ogImage.width}"><meta property="og:image:height" content="${ogImage.height}">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(meta.title)}"><meta name="twitter:description" content="${esc(meta.description)}"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${ogImage.alt}">
+<meta property="og:locale" content="cs_CZ"><meta property="og:site_name" content="LOOMOS"><meta property="og:type" content="${page === "product" ? "product" : page === "blog-post" ? "article" : "website"}"><meta property="og:title" content="${esc(meta.title)}"><meta property="og:description" content="${esc(meta.description)}"><meta property="og:url" content="${esc(meta.canonical)}"><meta property="og:image" content="${image}"><meta property="og:image:type" content="${share.type || "image/jpeg"}"><meta property="og:image:alt" content="${share.alt}"><meta property="og:image:width" content="${share.width}"><meta property="og:image:height" content="${share.height}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(meta.title)}"><meta name="twitter:description" content="${esc(meta.description)}"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${share.alt}">
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/img/favicon-180.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/lora.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
-${page === "home" ? '<link rel="preload" as="image" href="/assets/img/candle-1536.webp" imagesrcset="/assets/img/candle-960.webp 960w, /assets/img/candle-1536.webp 1536w" imagesizes="(max-width:700px) 960px, 100vw" fetchpriority="high">' : ""}
+${page === "home" ? '<link rel="preload" as="image" href="/assets/img/klicenka-valentynka-bocni.webp" fetchpriority="high">' : ""}
 <link rel="stylesheet" href="${stylesheet}"><script type="module" src="${script}"></script>
 ${privatePage ? "" : `<script type="application/ld+json">${meta.json}</script>`}
 </head>`;

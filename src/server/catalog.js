@@ -1,3 +1,4 @@
+import { PENCIL_ID, pencilLine } from "../../assets/js/pastelkovnik-config.mjs";
 import { KEYCHAIN_ID, keychainLine } from "../../assets/js/keychain-config.mjs";
 /** Product descriptions from the catalog; authoritative prices and stock from D1. */
 import products from "../../data/products.json";
@@ -143,12 +144,12 @@ export function resolveItems(items, pricedCatalog) {
   const seen = new Set();
   return items.map((item) => {
     if (!item || typeof item !== "object") fail(400, "Neplatná položka.");
-    if (item.id === KEYCHAIN_ID) {
+    if (item.id === KEYCHAIN_ID || item.id === PENCIL_ID) {
       if (!Number.isInteger(item.qty) || item.qty < 1 || item.qty > MAX_QTY)
-        fail(400, "Neplatné množství klíčenek.");
+        fail(400, "Neplatné množství personalizovaných výrobků.");
       let line;
       try {
-        line = keychainLine(item);
+        line = item.id === PENCIL_ID ? pencilLine(item) : keychainLine(item);
       } catch (error) {
         fail(400, error.message);
       }
