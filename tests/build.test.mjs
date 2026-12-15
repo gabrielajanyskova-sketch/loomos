@@ -162,3 +162,85 @@ test("main navigation groups personalised items under 3D print", () => {
   const keychainNav = mainNav(read("klicenka-na-prani.html"));
   assert.match(keychainNav, /href="\/3d-tisk(?:\.html)?" class="active"/);
 });
+
+const schema = (html) =>
+  JSON.parse(
+    html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1],
+  )["@graph"];
+
+test("personalized products publish real price ranges and matching visible answers without JavaScript", () => {
+  for (const [file, min, max, count, image] of [
+    ["klicenka-na-prani.html", 99, 159, 3, "klicenka-valentynka-bocni.webp"],
+    ["pastelkovnik-na-prani.html", 349, 399, 2, "pastelkovnik-foto.webp"],
+  ]) {
+    const html = read(file);
+    const nodes = schema(html);
+    const product = nodes.find((n) => n["@type"] === "Product");
+    assert.equal(product.offers["@type"], "AggregateOffer");
+    assert.equal(product.offers.priceCurrency, "CZK");
+    assert.equal(product.offers.lowPrice, min);
+    assert.equal(product.offers.highPrice, max);
+    assert.equal(product.offers.offerCount, count);
+    assert.equal(product.offers.availability, undefined);
+    assert.ok(product.image[0].url.endsWith(image));
+    assert.equal(
+      nodes.find((n) => n["@type"] === "ItemPage").mainEntity["@id"],
+      product["@id"],
+    );
+    const faq = nodes.find((n) => n["@type"] === "FAQPage");
+    assert.ok(faq["@id"].endsWith("#produkt-otazky"));
+    const visible = html.split("</head>")[1];
+    for (const item of faq.mainEntity) {
+      assert.ok(visible.includes(item.name));
+      assert.ok(visible.includes(item.acceptedAnswer.text));
+    }
+    assert.match(visible, new RegExp(`${min} Kč`));
+    assert.match(visible, new RegExp(`${max} Kč`));
+    assert.ok(html.includes('property="og:type" content="product"'));
+    assert.ok(
+      html.includes(
+        'property="og:image" content="https://loomos.cz/assets/img/' +
+          image +
+          '"',
+      ),
+    );
+  }
+  const list = schema(read("3d-tisk.html")).find(
+    (n) => n["@type"] === "ItemList",
+  );
+  assert.ok(
+    list.itemListElement.some((n) => n.url.endsWith("/klicenka-na-prani")),
+  );
+  assert.ok(
+    list.itemListElement.some((n) => n.url.endsWith("/pastelkovnik-na-prani")),
+  );
+  assert.ok(
+    schema(read("3d-tisk-na-zakazku.html")).some(
+      (n) => n["@type"] === "Service",
+    ),
+  );
+  const llms = read("llms.txt");
+  assert.match(llms, /u výrobků na přání se termín potvrzuje individuálně/);
+  assert.ok(llms.includes("## Klíčenka se jménem na přání"));
+  assert.ok(llms.includes("## Pastelkovník se jménem na přání"));
+});
+
+test("real built-in product photos are used for social sharing and page metadata", () => {
+  for (const [file, img, height] of [
+    ["produkty/pomeranc-vanilka.html", "svicka-pomeranc-vanilka-960.webp", 960],
+    ["produkty/lapac-slunce-jezek.html", "lapac-slunce-jezek-960.webp", 1280],
+  ]) {
+    const html = read(file);
+    assert.ok(
+      html.includes(
+        `property="og:image" content="https://loomos.cz/assets/img/${img}"`,
+      ),
+    );
+    assert.ok(html.includes(`property="og:image:height" content="${height}"`));
+    assert.ok(
+      schema(html)
+        .find((n) => n["@type"] === "ItemPage")
+        .primaryImageOfPage.url.endsWith(img),
+    );
+  }
+});

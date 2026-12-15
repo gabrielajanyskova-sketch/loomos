@@ -29,6 +29,7 @@ import {
   brandDescription,
   homeFaqs,
   candleFaqs,
+  personalizedProducts,
 } from "../assets/js/loomos-copy.mjs";
 import {
   FREE_SHIPPING_FROM,
@@ -298,6 +299,13 @@ for (const [file, page, product, post] of pages) {
         (_, open, close) => open + renderFAQ(homeFaqs) + close,
       );
     }
+    if (personalizedProducts[page]) {
+      html = html.replace(
+        /(<section[^>]*id="produkt-otazky"[^>]*>)[\s\S]*?(<\/section>)/,
+        (_, open, close) =>
+          open + renderFAQ(personalizedProducts[page].faqs) + close,
+      );
+    }
     if (page === "shop") {
       html = html.replace(
         /(<section[^>]*id="svicky-otazky"[^>]*>)[\s\S]*?(<\/section>)/,
@@ -426,7 +434,7 @@ ${
 - Svíčky: sójový vosk, čiré sklo, dřevěný knot, vonné oleje z Velké Británie s certifikátem IFRA.
 - Malá svíčka: sklenice 20 cl, cca 180 g vosku, křížový dřevěný knot, hoří orientačně ±50 h. Velká svíčka: sklenice 30 cl, cca 220 g vosku, plochý dřevěný knot, hoří orientačně ±60 h.
 - Lapače slunce: nálepky na okno z duhové fólie; od 2 kusů nižší cena za kus, motivy lze kombinovat. Lapač na přání podle fotky.
-- Platba převodem s QR kódem, odeslání zpravidla do 5 pracovních dnů po zaplacení.
+- Platba převodem s QR kódem. U běžného zboží odeslání zpravidla do 5 pracovních dnů po zaplacení, u výrobků na přání se termín potvrzuje individuálně.
 - Doprava: Zásilkovna, Balíkovna, osobní odběr; od ${FREE_SHIPPING_FROM} Kč zdarma. Registrovaní zákazníci mají ${MEMBER_DISCOUNT_PERCENT} % slevu.
 
 ## Stránky
@@ -465,6 +473,13 @@ ${products
 
 ## Časté otázky
 ${[...homeFaqs, ...candleFaqs].map((f) => `### ${f.question}\n${f.answer}`).join("\n\n")}
+
+${Object.values(personalizedProducts)
+  .map(
+    (p) =>
+      `## ${p.name}\n${p.faqs.map((f) => `### ${f.question}\n${f.answer}`).join("\n\n")}`,
+  )
+  .join("\n\n")}
 `,
 );
 await write(

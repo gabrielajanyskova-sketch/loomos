@@ -84,6 +84,10 @@ Vzniknou WebP varianty i `og-image.jpg` pro sdílení na sociálních sítích.
 
 Canonical, Open Graph, JSON-LD (Organization s IČO a adresou, WebSite, Product, FAQPage, BreadcrumbList), sitemap a `llms.txt` se generují při buildu. Do zapnutí `SITE_INDEXABLE=1` mají stránky `noindex`. Účet, košík, pokladna, objednávky a administrace se neindexují nikdy.
 
+Klíčenky a pastelkovníky mají `Product` s `AggregateOffer` pro skutečné cenové rozpětí konfigurátoru, bez smyšleného skladu nebo hodnocení. Viditelné otázky a odpovědi a `llms.txt` sdílejí produktová fakta z `assets/js/loomos-copy.mjs`. Zakázkový tisk má `Service` a 3D kategorie obsahuje odkazy na konfigurátory v `ItemList`. U produktů s vlastní vestavěnou fotografií se pro sdílení použije tato fotografie.
+
+Pro měření návštěvnosti vložte skutečné `GA_MEASUREMENT_ID` z vlastní GA4 property do produkčního nastavení a ověřte měření po souhlasu s analytickými cookies. V Search Console ověřte doménu, odešlete `https://loomos.cz/sitemap.xml`, zkontrolujte indexaci a výsledky testu strukturovaných dat. `llms.txt` ani schema nezaručují pozice ve vyhledávání.
+
 ## Kontroly
 
 ```bash
