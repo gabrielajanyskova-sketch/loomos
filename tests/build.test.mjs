@@ -151,7 +151,14 @@ test("main navigation groups personalised items under 3D print", () => {
     source.match(/<nav id="navigation"[\s\S]*?<\/nav>/)?.[0] || "";
   const homeNav = mainNav(read("index.html"));
   assert.match(homeNav, /3D tisk/);
-  assert.doesNotMatch(homeNav, /klicenka-na-prani|pastelkovnik-na-prani/);
+  assert.doesNotMatch(
+    homeNav,
+    /klicenka-na-prani|pastelkovnik-na-prani|#polepy/,
+  );
+  assert.deepEqual(
+    [...homeNav.matchAll(/<a [^>]+>([^<]+)<\/a>/g)].map((match) => match[1]),
+    ["Svíčky", "Lapače slunce", "3D tisk"],
+  );
   const keychainNav = mainNav(read("klicenka-na-prani.html"));
   assert.match(keychainNav, /href="\/3d-tisk(?:\.html)?" class="active"/);
 });
