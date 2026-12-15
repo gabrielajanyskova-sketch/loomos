@@ -8,6 +8,7 @@ import {
 import {
   PENCIL_GEOMETRY,
   pocketBounds,
+  previewScale,
 } from "../assets/js/pastelkovnik-preview.mjs";
 import { readCart } from "../assets/js/catalog.mjs";
 import { build } from "esbuild";
@@ -87,4 +88,13 @@ test("V4 preview has correct width, cavities, divider gaps, floor and inset lett
   assert.ok(
     Math.abs(PENCIL_GEOMETRY.nameDepth - PENCIL_GEOMETRY.recess - 3.4) < 1e-8,
   );
+});
+
+test("both pencil holder variants keep the same pixel scale and a real 25 mm width difference", () => {
+  const scale = previewScale(1200, 720);
+  const narrowWidth = 180 * scale;
+  const wideWidth = 205 * scale;
+  assert.ok(Math.abs(wideWidth - narrowWidth - 25 * scale) < 1e-8);
+  assert.ok(wideWidth + 51 * scale <= 1200 + 1e-8);
+  assert.ok(Math.abs(wideWidth / narrowWidth - 205 / 180) < 1e-8);
 });

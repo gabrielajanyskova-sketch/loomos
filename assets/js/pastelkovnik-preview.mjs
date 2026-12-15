@@ -1,6 +1,7 @@
 // Orthographic product illustration based on the V4 print dimensions (in mm).
 // Canvas rendering is local; no name or selected colour is sent to a service.
 import { COLORS } from "./keychain-config.mjs";
+import { PENCIL_SIZES } from "./pastelkovnik-config.mjs";
 
 export const PENCIL_GEOMETRY = Object.freeze({
   depth: 66,
@@ -15,6 +16,15 @@ export const PENCIL_GEOMETRY = Object.freeze({
   recess: 1.8,
   nameBottom: 2.8,
 });
+
+// Both variants share one camera scale so switching to 205 mm actually extends
+// the holder by 25 mm without shrinking its height or the depth of the pockets.
+export function previewScale(canvasWidth, canvasHeight) {
+  const maxWidth = Math.max(
+    ...Object.values(PENCIL_SIZES).map((size) => size.width),
+  );
+  return Math.min(canvasWidth / (maxWidth + 51), canvasHeight / 115);
+}
 
 export function pocketBounds(width, count) {
   const { wall, depth, frontWall } = PENCIL_GEOMETRY;
@@ -79,7 +89,7 @@ export function paintPencil(canvas, { name, width, pockets, base, letter }) {
     c = Math.sin(pitch) * b,
     d = -Math.sin(pitch) * a,
     e = -Math.cos(pitch);
-  const scale = Math.min(W / (width + 51), H / 115);
+  const scale = previewScale(W, H);
   const originX = W / 2,
     originY = H / 2 + scale * 31;
   const project = ([x, y, z]) => [

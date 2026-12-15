@@ -201,9 +201,42 @@ try {
   await print.locator(".pencil-form").waitFor();
   await print.evaluate(() => document.fonts.ready);
   const canvas = print.locator(".pencil-preview canvas");
-  const originalRender = await canvas.evaluate((el) => el.toDataURL());
   await print.locator(".pencil-form [name=name]").fill("Eliáš");
+  const originalRender = await canvas.evaluate((el) => el.toDataURL());
+  // Measure the blue printed body itself (not the canvas, sample photo or lettering).
+  const measureBody = () =>
+    canvas.evaluate((el) => {
+      const { width, height } = el;
+      const pixels = el.getContext("2d").getImageData(0, 0, width, height).data;
+      let left = width,
+        right = 0,
+        top = height,
+        bottom = 0;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const i = (y * width + x) * 4;
+          const [r, g, b] = [pixels[i], pixels[i + 1], pixels[i + 2]];
+          if (b > r + 40 && b > g + 40) {
+            left = Math.min(left, x);
+            right = Math.max(right, x);
+            top = Math.min(top, y);
+            bottom = Math.max(bottom, y);
+          }
+        }
+      }
+      return { width: right - left, height: bottom - top };
+    });
+  const narrow = await measureBody();
   await print.locator(".pencil-form [name=pockets]").selectOption("4");
+  const wide = await measureBody();
+  assert.ok(
+    wide.width > 1.1 * narrow.width,
+    "four pockets appear visibly wider",
+  );
+  assert.ok(
+    Math.abs(wide.height - narrow.height) < 15,
+    "body height is unchanged at the same camera scale",
+  );
   assert.notEqual(
     await canvas.evaluate((el) => el.toDataURL()),
     originalRender,
