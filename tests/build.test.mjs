@@ -28,7 +28,7 @@ test("public build promotes 3D and preserves all seven selectable candle cards i
   assert.match(home, /FAQPage/);
   assert.match(
     home,
-    /rel="preload" as="image" href="\/assets\/img\/klicenka-valentynka\.webp"/,
+    /rel="preload" as="image" href="\/assets\/img\/klicenka-valentynka-bocni\.webp"/,
   );
   assert.match(home, /favicon-48\.png/);
   assert.ok(!home.includes("candle-editorial.png"));
