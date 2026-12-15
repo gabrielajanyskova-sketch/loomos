@@ -169,9 +169,26 @@ try {
   await print.goto(base + "/3d-tisk");
   assert.equal(
     await print.locator(".print3d-categories .product-card").count(),
-    3,
+    2,
   );
   assert.equal(await print.locator("#inquiry-form, #kc-preview").count(), 0);
+  assert.equal(
+    await print
+      .locator("#print3d-products")
+      .evaluate((section) =>
+        Boolean(
+          section.compareDocumentPosition(document.querySelector("#poptavka")) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      ),
+    true,
+  );
+  assert.deepEqual(
+    (await print.locator(".print3d-categories h2").allTextContents()).map(
+      (title) => title.trim(),
+    ),
+    ["Klíčenka se jménem", "Pastelkovník se jménem"],
+  );
   await print.getByRole("link", { name: "Vytvořit klíčenku" }).click();
   await print.locator(".kc-form button[type=submit]:enabled").waitFor();
   assert.deepEqual(
