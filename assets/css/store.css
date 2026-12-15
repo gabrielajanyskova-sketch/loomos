@@ -4398,34 +4398,45 @@ aside nav .ico {
   flex-shrink: 0;
 }
 
-/* 3D collection: offer cards and upcoming collection. */
+/* 3D collection: products first, custom manufacturing as a separate CTA. */
 .print3d-categories {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   max-width: 1120px;
   margin-top: 28px;
 }
 .print3d-categories .product-image {
   aspect-ratio: 2 / 1;
 }
-.print3d-card-image img {
+.print3d-categories .print3d-card-image img {
   object-fit: contain;
+  object-position: center;
+  filter: none;
   background: #e6d7ca;
 }
-.print3d-card-art {
-  flex-direction: column;
-  gap: 12px;
-  color: var(--text);
-  font-size: 21px;
+.print3d-custom-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px 36px;
+  max-width: 1120px;
+  margin-top: 40px;
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius);
 }
-.print3d-card-art .ico {
-  width: 58px;
-  height: 58px;
-  color: var(--copper-light);
+.print3d-custom-cta h2 {
+  margin: 0 0 8px;
+  font-size: clamp(28px, 3vw, 36px);
 }
-@media (min-width: 641px) and (max-width: 900px) {
-  .print3d-categories {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.print3d-custom-cta p {
+  margin: 0;
+  color: var(--muted);
+  max-width: 640px;
+}
+.print3d-custom-cta .button {
+  flex-shrink: 0;
 }
 @media (max-width: 640px) {
   .print3d-categories {

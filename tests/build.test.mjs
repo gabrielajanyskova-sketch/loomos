@@ -134,6 +134,18 @@ test("3D printing collection links to separate keychain and custom request pages
   assert.match(collection, /href="\/klicenka-na-prani"/);
   assert.match(collection, /href="\/3d-tisk-na-zakazku"/);
   assert.doesNotMatch(collection, /id="inquiry-form"/);
+  assert.ok(
+    collection.indexOf('id="konfigurator"') <
+      collection.indexOf('id="hotove-vyrobky"'),
+  );
+  assert.ok(
+    collection.indexOf('id="hotove-vyrobky"') <
+      collection.indexOf('id="poptavka"'),
+  );
+  assert.match(
+    collection,
+    /<section\s+class="print3d-custom-cta"\s+id="poptavka"/,
+  );
   assert.match(read("klicenka-na-prani.html"), /data-page="keychain"/);
   assert.match(read("3d-tisk-na-zakazku.html"), /id="inquiry-form"/);
   assert.ok(
