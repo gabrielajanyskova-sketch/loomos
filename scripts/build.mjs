@@ -423,14 +423,14 @@ ${
 
 ## Kdo za LOOMOS stojí
 - ${seller.name}, ruční výroba ve Starojické Lhotě (okres Nový Jičín). IČO ${seller.ico}, neplátce DPH.
-- Kontakt: ${brand.email}
+- Kontakt: ${brand.email}, ${seller.phoneDisplay}
 
 ## Ověřené informace
 - 3D tisk: klíčenky se jménem a zakázkové výrobky (PLA, PETG, ABS, ASA, TPU, vícebarevný tisk). Pastelkovníky se jménem: 3 přihrádky 349 Kč, 4 přihrádky 399 Kč.
 - Svíčky: sójový vosk, čiré sklo, dřevěný knot, vonné oleje z Velké Británie s certifikátem IFRA.
 - Malá svíčka: sklenice 20 cl, cca 180 g vosku, křížový dřevěný knot, hoří orientačně ±50 h. Velká svíčka: sklenice 30 cl, cca 220 g vosku, plochý dřevěný knot, hoří orientačně ±60 h.
 - Lapače slunce: nálepky na okno z duhové fólie; od 2 kusů nižší cena za kus, motivy lze kombinovat. Lapač na přání podle fotky.
-- Platba převodem s QR kódem. U běžného zboží odeslání zpravidla do 5 pracovních dnů po zaplacení, u výrobků na přání se termín potvrzuje individuálně.
+- Platba převodem s QR kódem. U běžného zboží odeslání zpravidla do 5 pracovních dnů po zaplacení, personalizované klíčenky a pastelkovníky vyrábím do 5 pracovních dnů od platby a schválení návrhu (přeprava navíc). U jiných individuálních zakázek se termín sjedná před uzavřením smlouvy.
 - Doprava: Zásilkovna, Balíkovna, osobní odběr; od ${FREE_SHIPPING_FROM} Kč zdarma. Registrovaní zákazníci mají ${MEMBER_DISCOUNT_PERCENT} % slevu.
 
 ## Stránky

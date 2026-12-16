@@ -38,7 +38,10 @@ export async function create(db, request, env, ctx) {
   const data = await readJson(request, 2_000_000);
   await limit(db, `inquiry:${clientIp(request)}`, 5, 3600);
   if (data.consent !== true)
-    fail(400, "Potvrďte prosím souhlas se zpracováním údajů.");
+    fail(
+      400,
+      "Potvrďte prosím, že jste se seznámili s informacemi o zpracování osobních údajů.",
+    );
   if (!(data.type in INQUIRY_TYPES)) fail(400, "Vyberte, o co máte zájem.");
   const quantity = Number(data.quantity);
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100000)

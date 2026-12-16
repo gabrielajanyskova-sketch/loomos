@@ -94,7 +94,11 @@ try {
   await page.waitForURL(/pokladna/);
   await page.locator("#checkout-form").waitFor();
   assert.equal(await page.inputValue("[name=email]"), "e2e@example.com");
-  assert.match(await page.locator(".summary-total").textContent(), /427/);
+  assert.match(await page.locator("#order-total").textContent(), /427/);
+  assert.match(
+    await page.locator("#order-final-review .summary-total").textContent(),
+    /427/,
+  );
   await page.fill("[name=phone]", "777123456");
   await page.check("[name=terms]");
   assert.ok(await page.locator("[name=payment][value=card]").isDisabled());
@@ -273,6 +277,25 @@ try {
       .locator('.cart-item h3 a[href="/pastelkovnik-na-prani"]')
       .textContent(),
     /Eliáš/,
+  );
+  assert.match(
+    await print
+      .locator(".cart-item", {
+        has: print.locator('h3 a[href="/pastelkovnik-na-prani"]'),
+      })
+      .innerText(),
+    /personalizované|Personalizované/,
+  );
+  await print.goto(base + "/pokladna");
+  await print.locator("#order-final-review").waitFor();
+  assert.match(await print.locator("#order-final-review").innerText(), /Eliáš/);
+  assert.match(
+    await print.locator("#order-final-review").innerText(),
+    /Celkem k úhradě/,
+  );
+  assert.match(
+    await print.locator("#checkout-form").innerText(),
+    /5 pracovních dnů od připsání platby a schválení/,
   );
   await printContext.close();
 

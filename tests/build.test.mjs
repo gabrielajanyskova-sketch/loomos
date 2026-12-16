@@ -276,7 +276,10 @@ test("personalized products publish real price ranges and matching visible answe
     ),
   );
   const llms = read("llms.txt");
-  assert.match(llms, /u výrobků na přání se termín potvrzuje individuálně/);
+  assert.match(
+    llms,
+    /pastelkovníky vyrábím do 5 pracovních dnů od platby a schválení návrhu/,
+  );
   assert.ok(llms.includes("## Klíčenka se jménem na přání"));
   assert.ok(llms.includes("## Pastelkovník se jménem na přání"));
 });
@@ -299,4 +302,22 @@ test("real built-in product photos are used for social sharing and page metadata
         .primaryImageOfPage.url.endsWith(img),
     );
   }
+});
+
+test("legal information is present on personalized product pages and in downloadable terms", () => {
+  for (const [file, id] of [
+    ["klicenka-na-prani.html", "klicenka-na-prani"],
+    ["pastelkovnik-na-prani.html", "pastelkovnik-na-prani"],
+  ]) {
+    const html = read(file);
+    assert.ok(html.includes("Starojická Lhota 45"));
+    assert.ok(html.includes("Bezpečnostní upozornění"));
+    assert.ok(html.includes("identifikátor " + id));
+    assert.ok(html.includes("tel:+420739395800"));
+  }
+  const terms = read("obchodni-podminky.html").replace(/\s+/g, " ");
+  assert.ok(terms.includes("prokáže jeho odeslání"));
+  assert.ok(terms.includes("Samotná výroba"));
+  assert.ok(terms.includes("30 dnů"));
+  assert.ok(terms.includes("tel:+420739395800"));
 });
