@@ -274,6 +274,21 @@ try {
       .textContent(),
     /Eliáš/,
   );
+  assert.match(
+    await print.locator(".cart-item").last().innerText(),
+    /personalizované|Personalizované/,
+  );
+  await print.goto(base + "/pokladna");
+  await print.locator("#order-final-review").waitFor();
+  assert.match(await print.locator("#order-final-review").innerText(), /Eliáš/);
+  assert.match(
+    await print.locator("#order-final-review").innerText(),
+    /Celkem k úhradě/,
+  );
+  assert.match(
+    await print.locator("#checkout-form").innerText(),
+    /5 pracovních dnů od připsání platby a schválení/,
+  );
   await printContext.close();
 
   // Mobile layout never scrolls sideways.

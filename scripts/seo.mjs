@@ -162,6 +162,7 @@ export function metadata({
       url: siteUrl + "/assets/img/favicon-512.png",
     },
     email: brand.email,
+    telephone: seller.phone,
     description: brandDescription,
     legalName: seller.name,
     identifier: { "@type": "PropertyValue", name: "IČO", value: seller.ico },
@@ -176,6 +177,7 @@ export function metadata({
       "@type": "ContactPoint",
       contactType: "customer service",
       email: brand.email,
+      telephone: seller.phone,
       availableLanguage: ["cs"],
     },
   };

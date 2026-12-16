@@ -1,4 +1,9 @@
 import {
+  isPersonalized,
+  personalizedTiming,
+  personalizedWithdrawal,
+} from "../../assets/js/personalized-legal.mjs";
+import {
   assertSameOrigin,
   binary,
   clientIp,
@@ -406,6 +411,13 @@ async function sendOrderEmails(env, request, number, token, order, test) {
         `Dobrý den, ${order.customer.name},\nděkuji za vaši objednávku v LOOMOS. Číslo objednávky je ${number}.`,
         { rows: orderRows(order) },
         ...payBlocks,
+        ...(order.items.some((i) => isPersonalized(i.id))
+          ? [
+              "Finální návrh personalizovaného výrobku zašlu ke schválení před výrobou.",
+              personalizedTiming,
+              personalizedWithdrawal,
+            ]
+          : []),
         { button: ["Zobrazit objednávku", orderUrl(request, token)] },
         "S dotazy stačí odpovědět na tento e-mail. Obchodní podmínky včetně formuláře pro odstoupení od smlouvy najdete v příloze.",
         withdrawalNote(new URL(request.url).origin, number),

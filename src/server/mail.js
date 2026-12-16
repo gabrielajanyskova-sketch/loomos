@@ -126,7 +126,7 @@ export const shopEmail = (env) => env.SHOP_EMAIL || seller.email;
 /** Fine print about the right of withdrawal, with a link to the form prefilled with the order. */
 export const withdrawalNote = (origin, number) => ({
   small: [
-    "Od smlouvy můžete bez udání důvodu odstoupit do 14 dnů od převzetí zboží (neplatí pro zboží vyrobené na přání).",
+    "Od smlouvy můžete bez udání důvodu odstoupit do 14 dnů od převzetí zboží (neplatí pro zboží skutečně personalizované podle vašich individuálních požadavků, např. s vlastním jménem; právo reklamovat vady zůstává).",
     [
       [
         "Odstoupit od smlouvy",

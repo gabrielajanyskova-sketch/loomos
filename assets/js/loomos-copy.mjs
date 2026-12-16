@@ -1,4 +1,5 @@
 import { faqs } from "./site.mjs";
+import { personalizedTiming } from "./personalized-legal.mjs";
 import { SIZES } from "./keychain-config.mjs";
 import { PENCIL_SIZES } from "./pastelkovnik-config.mjs";
 export const brandDescription =
@@ -42,8 +43,7 @@ const priceText = (options) =>
   options.map(({ name, price }) => `${name} – ${price} Kč`).join("; ");
 const timing = {
   question: "Kdy bude výrobek hotový?",
-  answer:
-    "Výrobek vyrábím na přání. Finální návrh zašlu ke schválení a termín upřesním podle dostupnosti barev a aktuální vytíženosti. Pokud máte pevný termín, napište mi před objednáním.",
+  answer: `Finální návrh zašlu ke schválení. ${personalizedTiming} Pokud máte pevný termín, napište mi před objednáním.`,
 };
 export const personalizedProducts = {
   keychain: {
