@@ -28,8 +28,8 @@ const printOgImage = {
 const pencilOgImage = {
   path: "/assets/img/pastelkovnik-foto.webp",
   width: 1200,
-  height: 800,
-  alt: "Ilustrační vizualizace pastelkovníků Daniel a Dominik",
+  height: 900,
+  alt: "Modrý pastelkovník Dominik a tyrkysový pastelkovník Daniel – foto s AI úpravou",
   type: "image/webp",
 };
 const pageImage = (page) =>
