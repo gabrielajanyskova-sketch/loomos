@@ -468,21 +468,14 @@ export function metadata({
     .replace(/&/g, "\\u0026");
   return { title, description, canonical, robots, json, share };
 }
-export function renderHead({
-  meta,
-  page,
-  script,
-  stylesheet,
-  live = false,
-  gaId = "",
-}) {
+export function renderHead({ meta, page, script, stylesheet, live = false }) {
   const privatePage = privatePages.has(page);
   const share = meta.share || pageImage(page);
   const image = new URL(share.path, meta.canonical).href;
   return `<head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(meta.title)}</title><meta name="description" content="${esc(meta.description)}">
-<meta name="robots" content="${meta.robots}"><meta name="author" content="LOOMOS"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#171614"><meta name="color-scheme" content="dark"><meta name="shop-live" content="${live ? "1" : "0"}">${gaId ? `<meta name="ga-id" content="${esc(gaId)}">` : ""}
+<meta name="robots" content="${meta.robots}"><meta name="author" content="LOOMOS"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#171614"><meta name="color-scheme" content="dark"><meta name="shop-live" content="${live ? "1" : "0"}">
 <link rel="canonical" href="${esc(meta.canonical)}">
 <meta property="og:locale" content="cs_CZ"><meta property="og:site_name" content="LOOMOS"><meta property="og:type" content="${["product", "keychain", "pencil"].includes(page) ? "product" : page === "blog-post" ? "article" : "website"}"><meta property="og:title" content="${esc(meta.title)}"><meta property="og:description" content="${esc(meta.description)}"><meta property="og:url" content="${esc(meta.canonical)}"><meta property="og:image" content="${image}"><meta property="og:image:type" content="${share.type || "image/jpeg"}"><meta property="og:image:alt" content="${share.alt}"><meta property="og:image:width" content="${share.width}"><meta property="og:image:height" content="${share.height}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(meta.title)}"><meta name="twitter:description" content="${esc(meta.description)}"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${share.alt}">
