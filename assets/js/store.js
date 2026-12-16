@@ -43,7 +43,6 @@ import {
 } from "./pricing.mjs";
 import { qrSvg } from "./payment.mjs";
 import { ORDER_STATUS, orderSteps } from "./orders.mjs";
-import { initAnalytics, track } from "./analytics.mjs";
 
 const $ = (s, el = document) => el.querySelector(s);
 const page = document.body.dataset.page;
@@ -182,7 +181,6 @@ $("#navigation").addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeMenu();
 });
-initAnalytics();
 
 /* ---------- catalog ---------- */
 function add(id, qty = 1, variantId = "mala") {
@@ -218,7 +216,6 @@ function add(id, qty = 1, variantId = "mala") {
       ? "Máte přidáno. Vaše vůně čeká v košíku."
       : `Máte přidáno. ${product.name} čeká v košíku.`,
   );
-  track("add_to_cart", product, variant, qty);
 }
 /** "Hlídat dostupnost" under a sold-out product: one e-mail when it is back in stock. */
 function stockAlert(button, product, variantId, soldOut) {
@@ -417,7 +414,6 @@ function renderProduct() {
   if (size && p.variants?.some((v) => v.id === size))
     $("#size-choice").value = size;
   updateDetail();
-  track("view_item", p, variantOf(p, $("#size-choice")?.value), 1);
 }
 
 /* ---------- verified review ---------- */
@@ -783,7 +779,6 @@ function renderCheckout() {
   api("config")
     .then((c) => ($("#heureka-optout").hidden = !c.heureka))
     .catch(() => {});
-  track("begin_checkout");
   // A point chosen for one Packeta option is kept separately from the other option.
   const chosen = {};
   const setPoint = (shipping, point) => {
@@ -924,7 +919,6 @@ function renderCheckout() {
         })),
         request_id: requestId,
       });
-      track("purchase", result);
       cart = [];
       code = null;
       store.set(codeKey, null);
