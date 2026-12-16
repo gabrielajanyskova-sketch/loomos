@@ -7,7 +7,12 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("..", import.meta.url));
 execFileSync(process.execPath, ["scripts/build.mjs"], {
   cwd: root,
-  env: { ...process.env, SITE_INDEXABLE: "0", SITE_URL: "https://loomos.cz" },
+  env: {
+    ...process.env,
+    SITE_INDEXABLE: "0",
+    SITE_URL: "https://loomos.cz",
+    GA_MEASUREMENT_ID: "G-TEST12345",
+  },
 });
 const read = (file) =>
   readFileSync(new URL("../dist/" + file, import.meta.url), "utf8");
@@ -70,6 +75,45 @@ test("deployment output never contains source, database, tests, secrets or old i
   assert.ok(!headers.split("/pokladna*")[0].includes("unsafe-inline"));
   assert.ok(!/script-src[^;]*unsafe-inline/.test(headers));
   assert.match(read("_headers"), /X-Robots-Tag: noindex/);
+});
+test("Cloudflare Web Analytics can load on public pages without allowing it on private routes", () => {
+  const headers = read("_headers");
+  const publicCsp = headers.match(/^  Content-Security-Policy: (.*)$/m)[1];
+  assert.match(
+    publicCsp,
+    /script-src[^;]*https:\/\/static\.cloudflareinsights\.com/,
+  );
+  assert.doesNotMatch(
+    publicCsp,
+    /google-analytics|googletagmanager|analytics\.google/,
+  );
+  assert.doesNotMatch(read("index.html"), /name="ga-id"/);
+  const publicBundle = readFileSync(
+    new URL(
+      "../dist" +
+        read("index.html").match(/src="(\/assets\/js\/store-[^"]+\.js)"/)[1],
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  assert.doesNotMatch(publicBundle, /googletagmanager|loomos_consent/);
+  assert.match(publicCsp, /connect-src[^;]*https:\/\/cloudflareinsights\.com/);
+  for (const route of [
+    "/admin/*",
+    "/dilnicka/*",
+    "/ucet*",
+    "/kosik*",
+    "/objednavka*",
+    "/obnova-hesla*",
+    "/odstoupeni*",
+    "/pokladna*",
+  ]) {
+    const rule = headers.split("\n" + route + "\n")[1]?.split(/\n\//)[0];
+    assert.ok(rule, route);
+    assert.ok(rule.includes("! Content-Security-Policy"), route);
+    assert.doesNotMatch(rule, /cloudflareinsights\.com/, route);
+  }
+  assert.match(headers.split("\n/pokladna*\n")[1], /widget\.packeta\.com/);
 });
 test("sitemap points only to real indexable content routes on the future domain", () => {
   const xml = read("sitemap.xml");
