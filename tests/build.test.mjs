@@ -227,7 +227,13 @@ const schema = (html) =>
 test("personalized products publish real price ranges and matching visible answers without JavaScript", () => {
   for (const [file, min, max, count, image] of [
     ["klicenka-na-prani.html", 99, 159, 3, "klicenka-valentynka-bocni.webp"],
-    ["pastelkovnik-na-prani.html", 349, 399, 2, "pastelkovnik-foto.webp"],
+    [
+      "pastelkovnik-na-prani.html",
+      349,
+      399,
+      2,
+      "pastelkovnik-foto-c7ace525.webp",
+    ],
   ]) {
     const html = read(file);
     const nodes = schema(html);
@@ -320,4 +326,23 @@ test("legal information is present on personalized product pages and in download
   assert.ok(terms.includes("Samotná výroba"));
   assert.ok(terms.includes("30 dnů"));
   assert.ok(terms.includes("tel:+420739395800"));
+});
+
+test("updated pencil holder photo uses a fresh cache key on every public surface", () => {
+  const img = "pastelkovnik-foto-c7ace525.webp";
+  assert.ok(existsSync(new URL("../dist/assets/img/" + img, import.meta.url)));
+  for (const page of [
+    "index.html",
+    "3d-tisk.html",
+    "pastelkovnik-na-prani.html",
+  ]) {
+    assert.ok(read(page).includes(img), page);
+    assert.ok(!read(page).includes("pastelkovnik-foto.webp"), page);
+  }
+  const store = readdirSync(
+    new URL("../dist/assets/js/", import.meta.url),
+  ).find((name) => /^store-.*\.js$/.test(name));
+  assert.ok(store);
+  assert.ok(read("assets/js/" + store).includes(img));
+  assert.ok(!read("assets/js/" + store).includes("pastelkovnik-foto.webp"));
 });
