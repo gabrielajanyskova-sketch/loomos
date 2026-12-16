@@ -515,9 +515,23 @@ const packetaHosts = [
   "https://error-page-service-widget-errors.prod.packeta-com.codenow.com",
 ].join(" ");
 const balikovnaOrigin = "https://b2c.cpost.cz";
-const policy = ({ packeta = false } = {}) =>
-  `default-src 'self'; script-src 'self'${ga.script}${packeta ? " " + packetaOrigin : ""}; style-src 'self'${packeta ? " 'unsafe-inline' " + packetaOrigin : ""}; font-src 'self'${packeta ? " " + packetaOrigin : ""}; img-src 'self' data:${ga.img}${packeta ? " " + packetaOrigin : ""}; connect-src 'self'${ga.connect}${packeta ? " " + packetaOrigin : ""}; object-src 'none'; frame-src ${packeta ? `${packetaHosts} ${balikovnaOrigin}` : "'none'"}; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`;
+const policy = ({ packeta = false, cloudflareAnalytics = true } = {}) =>
+  `default-src 'self'; script-src 'self'${ga.script}${cloudflareAnalytics ? " https://static.cloudflareinsights.com" : ""}${packeta ? " " + packetaOrigin : ""}; style-src 'self'${packeta ? " 'unsafe-inline' " + packetaOrigin : ""}; font-src 'self'${packeta ? " " + packetaOrigin : ""}; img-src 'self' data:${ga.img}${packeta ? " " + packetaOrigin : ""}; connect-src 'self'${ga.connect}${cloudflareAnalytics ? " https://cloudflareinsights.com" : ""}${packeta ? " " + packetaOrigin : ""}; object-src 'none'; frame-src ${packeta ? `${packetaHosts} ${balikovnaOrigin}` : "'none'"}; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`;
 const csp = policy();
+const privateCsp = policy({ cloudflareAnalytics: false });
+// Keep the already-enabled Cloudflare RUM beacon off sensitive account/order routes.
+const privateAnalyticsHeaders = [
+  "/ucet*",
+  "/kosik*",
+  "/objednavka*",
+  "/obnova-hesla*",
+  "/odstoupeni*",
+]
+  .map(
+    (route) =>
+      `${route}\n  ! Content-Security-Policy\n  Content-Security-Policy: ${privateCsp}\n`,
+  )
+  .join("");
 const expires = new Date(Date.now() + 365 * 864e5).toISOString();
 await write(
   ".well-known/security.txt",
@@ -525,7 +539,7 @@ await write(
 );
 await write(
   "_headers",
-  `/*\n  Content-Security-Policy: ${csp}\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Resource-Policy: same-origin\n  Strict-Transport-Security: max-age=31536000\n${indexable ? "" : "  X-Robots-Tag: noindex, follow\n"}\n/assets/*\n  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800\n\n/assets/img/email-logo.png\n  ! Cross-Origin-Resource-Policy\n  Cross-Origin-Resource-Policy: cross-origin\n\n/assets/js/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n\n/assets/css/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n\n/assets/fonts/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n\n/admin/*\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-store\n\n/dilnicka/*\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-store\n\n/pokladna*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${policy({ packeta: true })}\n  ! Permissions-Policy\n  Permissions-Policy: camera=(), microphone=(), geolocation=(self "${balikovnaOrigin}" "${packetaOrigin}"), payment=(), usb=()\n`,
+  `/*\n  Content-Security-Policy: ${csp}\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Resource-Policy: same-origin\n  Strict-Transport-Security: max-age=31536000\n${indexable ? "" : "  X-Robots-Tag: noindex, follow\n"}\n/assets/*\n  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800\n\n/assets/img/email-logo.png\n  ! Cross-Origin-Resource-Policy\n  Cross-Origin-Resource-Policy: cross-origin\n\n/assets/js/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n\n/assets/css/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n\n/assets/fonts/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n\n/admin/*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${privateCsp}\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-store\n\n/dilnicka/*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${privateCsp}\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-store\n\n${privateAnalyticsHeaders}/pokladna*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${policy({ packeta: true, cloudflareAnalytics: false })}\n  ! Permissions-Policy\n  Permissions-Policy: camera=(), microphone=(), geolocation=(self "${balikovnaOrigin}" "${packetaOrigin}"), payment=(), usb=()\n`,
 );
 await write(
   "_redirects",
