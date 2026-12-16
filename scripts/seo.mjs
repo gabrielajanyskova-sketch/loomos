@@ -26,7 +26,7 @@ const printOgImage = {
   type: "image/webp",
 };
 const pencilOgImage = {
-  path: "/assets/img/pastelkovnik-foto.webp",
+  path: "/assets/img/pastelkovnik-foto-c7ace525.webp",
   width: 1200,
   height: 900,
   alt: "Modrý pastelkovník Dominik a tyrkysový pastelkovník Daniel – foto s AI úpravou",
