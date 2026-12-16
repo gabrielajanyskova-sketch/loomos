@@ -67,9 +67,6 @@ if (process.env.CF_PAGES === "1" && process.env.CF_PAGES_BRANCH === "main") {
 }
 const indexable = process.env.SITE_INDEXABLE === "1";
 const live = process.env.SHOP_LIVE === "1";
-const gaId = process.env.GA_MEASUREMENT_ID || "";
-if (gaId && !/^G-[A-Z0-9]{4,12}$/.test(gaId))
-  throw Error("GA_MEASUREMENT_ID musí mít tvar G-XXXXXXXXXX.");
 const products = withSafety(
   validateCatalog(
     JSON.parse(
@@ -280,7 +277,6 @@ for (const [file, page, product, post] of pages) {
             : scripts.public,
       stylesheet,
       live,
-      gaId: ["admin", "workshop"].includes(page) ? "" : gaId,
     }),
   );
   if (!["admin", "workshop"].includes(page)) {
@@ -401,7 +397,7 @@ await write(
   "404.html",
   withFonts(
     cleanLinks(
-      `<!doctype html><html lang="cs">${renderHead({ meta: notFoundMeta, page: "notfound", script: scripts.public, stylesheet, live, gaId })}<body data-page="notfound"><div id="site-header">${renderHeader("notfound", { live })}</div><main id="main" class="container page-main empty-state"><h1>Tahle stránka tu není.</h1><p>Zkuste moji aktuální nabídku.</p><a class="button" href="/">Zpět na úvod →</a></main><div id="site-footer">${renderFooter()}</div><div id="toast" role="status"></div></body></html>`,
+      `<!doctype html><html lang="cs">${renderHead({ meta: notFoundMeta, page: "notfound", script: scripts.public, stylesheet, live })}<body data-page="notfound"><div id="site-header">${renderHeader("notfound", { live })}</div><main id="main" class="container page-main empty-state"><h1>Tahle stránka tu není.</h1><p>Zkuste moji aktuální nabídku.</p><a class="button" href="/">Zpět na úvod →</a></main><div id="site-footer">${renderFooter()}</div><div id="toast" role="status"></div></body></html>`,
     ),
   ),
 );
@@ -499,14 +495,6 @@ await write(
     })),
   }),
 );
-const ga = gaId
-  ? {
-      script: " https://www.googletagmanager.com",
-      connect:
-        " https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
-      img: " https://*.google-analytics.com https://*.googletagmanager.com",
-    }
-  : { script: "", connect: "", img: "" };
 const packetaOrigin = "https://widget.packeta.com";
 // library.js first calls a healthcheck (XHR) and falls back to the backup or error-page host.
 const packetaHosts = [
@@ -516,7 +504,7 @@ const packetaHosts = [
 ].join(" ");
 const balikovnaOrigin = "https://b2c.cpost.cz";
 const policy = ({ packeta = false, cloudflareAnalytics = true } = {}) =>
-  `default-src 'self'; script-src 'self'${ga.script}${cloudflareAnalytics ? " https://static.cloudflareinsights.com" : ""}${packeta ? " " + packetaOrigin : ""}; style-src 'self'${packeta ? " 'unsafe-inline' " + packetaOrigin : ""}; font-src 'self'${packeta ? " " + packetaOrigin : ""}; img-src 'self' data:${ga.img}${packeta ? " " + packetaOrigin : ""}; connect-src 'self'${ga.connect}${cloudflareAnalytics ? " https://cloudflareinsights.com" : ""}${packeta ? " " + packetaOrigin : ""}; object-src 'none'; frame-src ${packeta ? `${packetaHosts} ${balikovnaOrigin}` : "'none'"}; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`;
+  `default-src 'self'; script-src 'self'${cloudflareAnalytics ? " https://static.cloudflareinsights.com" : ""}${packeta ? " " + packetaOrigin : ""}; style-src 'self'${packeta ? " 'unsafe-inline' " + packetaOrigin : ""}; font-src 'self'${packeta ? " " + packetaOrigin : ""}; img-src 'self' data:${packeta ? " " + packetaOrigin : ""}; connect-src 'self'${cloudflareAnalytics ? " https://cloudflareinsights.com" : ""}${packeta ? " " + packetaOrigin : ""}; object-src 'none'; frame-src ${packeta ? `${packetaHosts} ${balikovnaOrigin}` : "'none'"}; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`;
 const csp = policy();
 const privateCsp = policy({ cloudflareAnalytics: false });
 // Keep the already-enabled Cloudflare RUM beacon off sensitive account/order routes.
