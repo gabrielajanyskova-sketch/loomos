@@ -16,7 +16,7 @@ E-shop s ručně vyráběnými sójovými svíčkami. Běží celý na **Cloudfl
 - **Tlačítko „Odstoupit od smlouvy zde“** (§ 1830a OZ, od 1. 1. 2027): v patičce každé stránky a u objednávky, formulář bez přihlášení se dvěma kroky (Pokračovat → Potvrdit odstoupení), potvrzení e-mailem s datem a časem, upozornění obchodu a přehled v administraci.
 - **Administrace** (`/admin/`): přehled, objednávky a jejich stavy, sklad, registrovaní zákazníci (blokace, smazání) a slevové kódy.
 - **Právní stránky:** obchodní podmínky, ochrana osobních údajů a cookies, údaje o prodejci v patičce.
-- **Google Analytics 4** se načte až po souhlasu návštěvníka (cookie lišta) a měří e-commerce události.
+- **Cloudflare Web Analytics** měří souhrnnou návštěvnost veřejných stránek bez analytických cookies. Google Analytics se nepoužívá.
 
 ## Dílnička (loomos.cz/dilnicka/)
 
@@ -44,7 +44,7 @@ Adresa je `loomos.cz/dilnicka/`. Subdoména `dilnicka.loomos.cz` jen přesměrov
 | `SHOP_EMAIL`           | volitelné, kam chodí upozornění na objednávky; výchozí `info@loomos.cz` |
 | `SHOP_LIVE`            | `1` = ostrý prodej (bez zkušebních upozornění)                          |
 
-Pro sestavení (_Settings → Build → Variables_): `SITE_INDEXABLE=1` povolí indexaci, `GA_MEASUREMENT_ID=G-…` zapne Google Analytics.
+Pro sestavení (_Settings → Build → Variables_): `SITE_INDEXABLE=1` povolí indexaci; měření návštěvnosti se zapíná v Cloudflare Pages → Metrics → Web Analytics.
 
 Po změně proměnných spusťte nový deploy (_Deployments → Retry deployment_). Build: příkaz `npm run build`, výstupní složka `dist`.
 
@@ -86,7 +86,7 @@ Canonical, Open Graph, JSON-LD (Organization s IČO a adresou, WebSite, Product,
 
 Klíčenky a pastelkovníky mají `Product` s `AggregateOffer` pro skutečné cenové rozpětí konfigurátoru, bez smyšleného skladu nebo hodnocení. Viditelné otázky a odpovědi a `llms.txt` sdílejí produktová fakta z `assets/js/loomos-copy.mjs`. Zakázkový tisk má `Service` a 3D kategorie obsahuje odkazy na konfigurátory v `ItemList`. U produktů s vlastní vestavěnou fotografií se pro sdílení použije tato fotografie.
 
-Pro měření návštěvnosti vložte skutečné `GA_MEASUREMENT_ID` z vlastní GA4 property do produkčního nastavení a ověřte měření po souhlasu s analytickými cookies. V Search Console ověřte doménu, odešlete `https://loomos.cz/sitemap.xml`, zkontrolujte indexaci a výsledky testu strukturovaných dat. `llms.txt` ani schema nezaručují pozice ve vyhledávání.
+Pro měření návštěvnosti použijte Cloudflare Web Analytics. Google Analytics se nenačítá ani v případě dříve nastavené proměnné `GA_MEASUREMENT_ID`. V Search Console ověřte doménu, odešlete `https://loomos.cz/sitemap.xml`, zkontrolujte indexaci a výsledky testu strukturovaných dat. `llms.txt` ani schema nezaručují pozice ve vyhledávání.
 
 ## Kontroly
 
@@ -103,7 +103,7 @@ npm run test:e2e
 - doplnit číslo účtu (`BANK_ACCOUNT`) a ověřit QR platbu ve své bankovní aplikaci,
 - zkontrolovat obchodní podmínky (lhůta odeslání, splatnost, osobní odběr) — doporučujeme konzultaci s právníkem; prodávající je neplátce DPH (`seller.vatPayer` v `assets/js/site.mjs`),
 - vybrat platební bránu (např. Comgate, GoPay nebo Stripe) a založit u ní účet,
-- nastavit `SHOP_LIVE=1`, případně `SITE_INDEXABLE=1` a `GA_MEASUREMENT_ID`.
+- nastavit `SHOP_LIVE=1`, případně `SITE_INDEXABLE=1`.
 
 ## Konfigurátor klíčenek (návrh)
 
