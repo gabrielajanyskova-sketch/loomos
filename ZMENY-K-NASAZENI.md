@@ -2,11 +2,12 @@
 
 Změny se sbírají v `claude/relaxed-pascal-yq0b8i` a nasadí se najednou (jeden build v Cloudflare), až to majitelka odsouhlasí. Po nasazení se seznam vymaže.
 
-Poslední hromadné nasazení: 17. 12. 2026 (návštěvnost: technické SEO, feedy Zboží.cz a Google, pull request #58).
+Poslední hromadné nasazení: 17. 12. 2026 (technické SEO a feedy, pull request #58; datum změny v sitemapě, pull request #59).
 
 Čeká na nasazení:
 
-- Sitemap: datum poslední změny i na Cloudflaru (sestavení si dotáhne historii Gitu).
+- Úvodní stránka: nový nadpis a tři rovnocenné vstupy (dárky se jménem, lapače slunce, svíčky); odstraněna nabídka „Polepy a potisky – připravuji“ z úvodu, patičky, FAQ a popisů.
+- Písmo nadpisů: EB Garamond místo Cormorant Garamond (háčky a čárky sedí u písmen, soubor 27 kB místo 95 kB). Etikety svíček v Dílničce mají písmo beze změny.
 
 Ke kontrole majitelkou:
 

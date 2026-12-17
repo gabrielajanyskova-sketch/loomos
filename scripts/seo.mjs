@@ -53,7 +53,7 @@ const privatePages = new Set([
   "review",
 ]);
 const titles = {
-  home: "LOOMOS | Personalizovaný 3D tisk, klíčenky a dárky na míru",
+  home: "LOOMOS | Dárky se jménem, lapače slunce a sójové svíčky",
   shop: "Sójové svíčky — vůně pro vaše chvíle, dvě velikosti | LOOMOS",
   wholesale: "Spolupráce a zakázková tvorba | LOOMOS",
   suncatchers: "Lapače slunce — duhové nálepky na okno | LOOMOS",
@@ -493,7 +493,7 @@ export function renderHead({
 <meta property="og:locale" content="cs_CZ"><meta property="og:site_name" content="LOOMOS"><meta property="og:type" content="${["product", "keychain", "pencil"].includes(page) ? "product" : page === "blog-post" ? "article" : "website"}"><meta property="og:title" content="${esc(meta.title)}"><meta property="og:description" content="${esc(meta.description)}"><meta property="og:url" content="${esc(meta.canonical)}"><meta property="og:image" content="${image}"><meta property="og:image:type" content="${share.type || "image/jpeg"}"><meta property="og:image:alt" content="${share.alt}"><meta property="og:image:width" content="${share.width}"><meta property="og:image:height" content="${share.height}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(meta.title)}"><meta name="twitter:description" content="${esc(meta.description)}"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${share.alt}">
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/img/favicon-180.png"><link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/assets/fonts/lora.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/lora.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/eb-garamond.woff2" as="font" type="font/woff2" crossorigin>
 ${page === "home" ? '<link rel="preload" as="image" href="/assets/img/klicenka-valentynka-bocni.webp" fetchpriority="high">' : ""}
 <link rel="stylesheet" href="${stylesheet}"><script type="module" src="${script}"></script>${preload.map((chunk) => `<link rel="modulepreload" href="${chunk}">`).join("")}
 ${privatePage ? "" : `<script type="application/ld+json">${meta.json}</script>`}

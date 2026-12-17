@@ -3,7 +3,7 @@ import { personalizedTiming } from "./personalized-legal.mjs";
 import { SIZES } from "./keychain-config.mjs";
 import { PENCIL_SIZES } from "./pastelkovnik-config.mjs";
 export const brandDescription =
-  "Personalizované výrobky z 3D tisku, klíčenky se jménem a zakázková výroba. Duhové lapače slunce, polepy a ručně vyráběné sójové svíčky.";
+  "Dárky se jménem z 3D tisku, klíčenky, pastelkovníky i zakázková výroba. Duhové lapače slunce na okno a ručně vyráběné sójové svíčky.";
 export const candleFaqs = faqs.slice(0, 6);
 export const homeFaqs = [
   {
@@ -24,8 +24,7 @@ export const homeFaqs = [
   ...faqs.slice(6, 8),
   {
     question: "Co dalšího nabízíte?",
-    answer:
-      "Duhové lapače slunce na okno a ručně vyráběné sójové svíčky. Připravuji také polepy, potisky a samolepky.",
+    answer: "Duhové lapače slunce na okno a ručně vyráběné sójové svíčky.",
   },
 ];
 

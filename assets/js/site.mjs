@@ -71,6 +71,6 @@ export const faqs = [
   {
     question: "Co kromě svíček nabízíte?",
     answer:
-      "Lapače slunce: nálepky na okno z duhové fólie, které ze slunečních paprsků vykouzlí duhy po celé místnosti. Stojí 199 Kč a od 2 kusů 175 Kč za kus, motivy lze kombinovat. Lapač vám udělám i na přání podle vaší fotky. Dál nabízím 3D tisk: hotové výrobky i menší zakázkovou výrobu podle vašeho nápadu. Připravuji také potisky a samolepky.",
+      "Lapače slunce: nálepky na okno z duhové fólie, které ze slunečních paprsků vykouzlí duhy po celé místnosti. Stojí 199 Kč a od 2 kusů 175 Kč za kus, motivy lze kombinovat. Lapač vám udělám i na přání podle vaší fotky. Dál nabízím 3D tisk: hotové výrobky i menší zakázkovou výrobu podle vašeho nápadu.",
   },
 ];
