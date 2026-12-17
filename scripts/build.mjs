@@ -1,6 +1,7 @@
 import { build as bundle } from "esbuild";
 import { promises as fs } from "node:fs";
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { metadata, renderHead, publicPath } from "./seo.mjs";
@@ -15,6 +16,7 @@ import {
   renderFAQ,
   safetyTable,
   esc,
+  builtinPhotos,
 } from "../assets/js/ui.mjs";
 import {
   validateCatalog,
@@ -111,6 +113,10 @@ const js = await bundle({
   outdir: "dist/assets/js",
   entryNames: "[name]-[hash]",
   bundle: true,
+  // Shared code and the configurators (loaded with import()) become separate chunks, so
+  // ordinary pages do not download the font and geometry libraries of the configurators.
+  splitting: true,
+  chunkNames: "chunk-[hash]",
   minify: true,
   format: "esm",
   target: ["es2020"],
@@ -163,6 +169,17 @@ const scripts = {
   public: entry(js, "assets/js/store.js"),
   admin: entry(js, "assets/js/admin.js"),
   workshop: entry(js, "assets/js/workshop.js"),
+};
+// Chunks an entry imports statically (transitively): preloaded in <head>, so the browser
+// fetches them together with the entry instead of one round trip later.
+const staticChunks = (script, seen = new Set()) => {
+  for (const { path: chunk, kind } of js.metafile.outputs["dist" + script]
+    ?.imports || [])
+    if (kind === "import-statement" && !seen.has("/" + chunk.slice(5))) {
+      seen.add("/" + chunk.slice(5));
+      staticChunks("/" + chunk.slice(5), seen);
+    }
+  return [...seen];
 };
 const stylesheet = entry(css, "assets/css/store.css");
 for (const dir of ["img", "fonts"])
@@ -232,6 +249,37 @@ const pages = [
   ["produkty/_sablona.html", "product-template"],
 ];
 const sitemap = [];
+// <lastmod> from Git: the last commit of the page's source files. A shallow clone would
+// date every page to the newest commit, so lastmod is left out there rather than wrong.
+const git = (...args) => {
+  try {
+    return execFileSync("git", args, {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return "";
+  }
+};
+const fullHistory = git("rev-parse", "--is-shallow-repository") === "false";
+const lastChange = (...files) =>
+  fullHistory
+    ? files
+        .map((f) => git("log", "-1", "--format=%cs", "--", f))
+        .filter(Boolean)
+        .sort()
+        .at(-1)
+    : undefined;
+const usesCatalog = new Set([
+  "home",
+  "shop",
+  "suncatchers",
+  "print3d",
+  "product",
+  "gifts-her",
+  "gifts-him",
+]);
 for (const [file, page, product, post] of pages) {
   // A product without its own page file is built from produkty/_sablona.html.
   let html = await fs
@@ -275,6 +323,13 @@ for (const [file, page, product, post] of pages) {
           : page === "workshop"
             ? scripts.workshop
             : scripts.public,
+      preload: staticChunks(
+        page === "admin"
+          ? scripts.admin
+          : page === "workshop"
+            ? scripts.workshop
+            : scripts.public,
+      ),
       stylesheet,
       live,
     }),
@@ -384,7 +439,19 @@ for (const [file, page, product, post] of pages) {
       "blog-post",
     ].includes(page)
   )
-    sitemap.push(new URL(publicPath(file), siteUrl).href);
+    sitemap.push({
+      url: new URL(publicPath(file), siteUrl).href,
+      lastmod: post
+        ? post.updated || post.published
+        : lastChange(
+            file,
+            ...(product ? ["produkty/_sablona.html"] : []),
+            ...(usesCatalog.has(page) ? ["data/products.json"] : []),
+          ),
+      images: product
+        ? builtinPhotos(product).map((src) => new URL(src, siteUrl).href)
+        : [],
+    });
 }
 const notFoundMeta = metadata({
   page: "notfound",
@@ -397,17 +464,17 @@ await write(
   "404.html",
   withFonts(
     cleanLinks(
-      `<!doctype html><html lang="cs">${renderHead({ meta: notFoundMeta, page: "notfound", script: scripts.public, stylesheet, live })}<body data-page="notfound"><div id="site-header">${renderHeader("notfound", { live })}</div><main id="main" class="container page-main empty-state"><h1>Tahle stránka tu není.</h1><p>Zkuste moji aktuální nabídku.</p><a class="button" href="/">Zpět na úvod →</a></main><div id="site-footer">${renderFooter()}</div><div id="toast" role="status"></div></body></html>`,
+      `<!doctype html><html lang="cs">${renderHead({ meta: notFoundMeta, page: "notfound", script: scripts.public, preload: staticChunks(scripts.public), stylesheet, live })}<body data-page="notfound"><div id="site-header">${renderHeader("notfound", { live })}</div><main id="main" class="container page-main empty-state"><h1>Tahle stránka tu není.</h1><p>Zkuste moji aktuální nabídku.</p><a class="button" href="/">Zpět na úvod →</a></main><div id="site-footer">${renderFooter()}</div><div id="toast" role="status"></div></body></html>`,
     ),
   ),
 );
 await write(
   "sitemap.xml",
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemap.map((url) => `<url><loc>${esc(url)}</loc></url>`).join("")}</urlset>\n`,
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${sitemap.map(({ url, lastmod, images }) => `<url><loc>${esc(url)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}${images.map((src) => `<image:image><image:loc>${esc(src)}</image:loc></image:image>`).join("")}</url>`).join("\n")}\n</urlset>\n`,
 );
 await write(
   "robots.txt",
-  `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /dilnicka\nDisallow: /api/\nDisallow: /kosik\nDisallow: /pokladna\nDisallow: /ucet\nDisallow: /obnova-hesla\nDisallow: /objednavka\n${indexable ? `Sitemap: ${siteUrl}/sitemap.xml\n` : "# Indexace není zapnutá; stránky mají noindex.\n"}`,
+  `User-agent: *\nAllow: /\nAllow: /api/img\nAllow: /api/feed/\nDisallow: /admin\nDisallow: /dilnicka\nDisallow: /api/\nDisallow: /kosik\nDisallow: /pokladna\nDisallow: /ucet\nDisallow: /obnova-hesla\nDisallow: /objednavka\n${indexable ? `Sitemap: ${siteUrl}/sitemap.xml\n` : "# Indexace není zapnutá; stránky mají noindex.\n"}`,
 );
 await write(
   "llms.txt",

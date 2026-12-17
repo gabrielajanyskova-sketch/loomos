@@ -4,6 +4,7 @@
  * (price, availability) and rating, so Google never sees a stale price.
  */
 import { publicCatalog, variantsOf } from "./catalog.js";
+import { returnPolicy, shippingDetails } from "../../assets/js/merchant.mjs";
 
 const AVAILABLE = "https://schema.org/InStock";
 const SOLD_OUT = "https://schema.org/OutOfStock";
@@ -23,6 +24,8 @@ export function offerData(product, url) {
         availability: left === 0 ? SOLD_OUT : AVAILABLE,
         itemCondition: "https://schema.org/NewCondition",
         seller: { "@id": new URL("/#organization", url).href },
+        shippingDetails: shippingDetails(v.price),
+        hasMerchantReturnPolicy: returnPolicy(),
       };
     });
   return {
@@ -83,5 +86,54 @@ export async function withLiveOffer(response, db, id, url) {
     );
   } catch {
     return response;
+  }
+}
+
+/** How long a product page with its live offer is kept in the Cloudflare edge cache. */
+const EDGE_SECONDS = 300;
+
+/**
+ * withLiveOffer, kept in the edge cache for a few minutes, so a visit does not wait for
+ * D1 each time (a price change in admin reaches the structured data within EDGE_SECONDS).
+ * The key contains a hash of the prebuilt page: a new deploy never serves an old page
+ * whose hashed scripts no longer exist.
+ */
+export async function cachedLiveOffer(request, response, db, id, waitUntil) {
+  const cache = globalThis.caches?.default;
+  const html = (response.headers.get("Content-Type") || "").includes(
+    "text/html",
+  );
+  if (request.method !== "GET" || response.status !== 200 || !html || !cache)
+    return withLiveOffer(response, db, id, request.url);
+  try {
+    const digest = await crypto.subtle.digest(
+      "SHA-256",
+      await response.clone().arrayBuffer(),
+    );
+    const hash = [...new Uint8Array(digest).slice(0, 8)]
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+    const url = new URL(request.url);
+    const key = new Request(`${url.origin}${url.pathname}?v=${hash}`);
+    const hit = await cache.match(key);
+    if (hit) {
+      const headers = new Headers(response.headers);
+      headers.delete("Content-Length");
+      return new Response(hit.body, { status: 200, headers });
+    }
+    const live = await withLiveOffer(response, db, id, request.url);
+    if (live !== response) {
+      const stored = new Response(live.clone().body, {
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": `public, max-age=${EDGE_SECONDS}`,
+        },
+      });
+      const put = cache.put(key, stored).catch(() => {});
+      if (waitUntil) waitUntil(put);
+    }
+    return live;
+  } catch {
+    return withLiveOffer(response, db, id, request.url);
   }
 }

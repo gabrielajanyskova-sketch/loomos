@@ -128,6 +128,16 @@ test("sitemap points only to real indexable content routes on the future domain"
   assert.ok(!xml.includes("kosik"));
   assert.ok(!xml.includes("pages.dev"));
   assert.match(xml, /https:\/\/loomos.cz\/produkty\/zazvor-zeleny-caj/);
+  assert.match(
+    xml,
+    /<image:loc>https:\/\/loomos.cz\/assets\/img\/svicka-pomeranc-vanilka-960.webp<\/image:loc>/,
+  );
+  for (const date of xml.match(/<lastmod>[^<]*<\/lastmod>/g) || [])
+    assert.match(date, /^<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>$/);
+  const robots = read("robots.txt");
+  assert.match(robots, /Allow: \/api\/img\n/);
+  assert.match(robots, /Allow: \/api\/feed\/\n/);
+  assert.match(robots, /Disallow: \/api\/\n/);
   const manifest = JSON.parse(read("site.webmanifest"));
   assert.equal(manifest.icons.length, 2);
   assert.equal(manifest.name, "LOOMOS");
@@ -345,4 +355,27 @@ test("updated pencil holder photo uses a fresh cache key on every public surface
   assert.ok(store);
   assert.ok(read("assets/js/" + store).includes(img));
   assert.ok(!read("assets/js/" + store).includes("pastelkovnik-foto.webp"));
+});
+
+test("configurators carry shipping and a no-return policy for personalised goods", () => {
+  const html = read("klicenka-na-prani.html");
+  const offer = JSON.parse(
+    html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1],
+  )["@graph"].find((n) => n["@type"] === "Product").offers;
+  assert.equal(offer.shippingDetails.shippingDestination.addressCountry, "CZ");
+  assert.equal(offer.shippingDetails.shippingRate.currency, "CZK");
+  assert.equal(
+    offer.hasMerchantReturnPolicy.returnPolicyCategory,
+    "https://schema.org/MerchantReturnNotPermitted",
+  );
+});
+
+test("ordinary pages do not load the configurator libraries", () => {
+  const html = read("index.html");
+  const scripts = [
+    ...html.matchAll(/(?:src|href)="(\/assets\/js\/[^"]+\.js)"/g),
+  ].map((m) => m[1]);
+  assert.ok(scripts.length > 1, "entry and preloaded chunks");
+  for (const file of scripts)
+    assert.doesNotMatch(read(file.slice(1)), /ClipperLib|opentype/, file);
 });

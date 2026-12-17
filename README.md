@@ -86,6 +86,10 @@ Canonical, Open Graph, JSON-LD (Organization s IČO a adresou, WebSite, Product,
 
 Klíčenky a pastelkovníky mají `Product` s `AggregateOffer` pro skutečné cenové rozpětí konfigurátoru, bez smyšleného skladu nebo hodnocení. Viditelné otázky a odpovědi a `llms.txt` sdílejí produktová fakta z `assets/js/loomos-copy.mjs`. Zakázkový tisk má `Service` a 3D kategorie obsahuje odkazy na konfigurátory v `ItemList`. U produktů s vlastní vestavěnou fotografií se pro sdílení použije tato fotografie.
 
+Nabídky produktů mají ve strukturovaných datech dopravu (nejlevnější doprava, od 1 200 Kč zdarma, odeslání 0–5 a doručení 1–3 dny) a podmínky vrácení (14 dní, poštou, na náklady zákazníka; u personalizovaných výrobků vrácení bez udání důvodu není možné) z `assets/js/merchant.mjs`. Sitemap uvádí datum poslední změny podle Gitu (při mělkém klonu se vynechá) a fotografie produktů. Produktová stránka s aktuální cenou se drží 5 minut v mezipaměti Cloudflaru.
+
+Produktové feedy: `https://loomos.cz/api/feed/heureka.xml` (Heureka), `https://loomos.cz/api/feed/zbozi.xml` (Zboží.cz) a `https://loomos.cz/api/feed/google.xml` (Google Merchant Center). Kódy dopravců pro Zboží.cz je potřeba po registraci zkontrolovat v jejich administraci (Výdejní místa / Doprava).
+
 Pro měření návštěvnosti použijte Cloudflare Web Analytics. Google Analytics se nenačítá ani v případě dříve nastavené proměnné `GA_MEASUREMENT_ID`. V Search Console ověřte doménu, odešlete `https://loomos.cz/sitemap.xml`, zkontrolujte indexaci a výsledky testu strukturovaných dat. `llms.txt` ani schema nezaručují pozice ve vyhledávání.
 
 ## Kontroly

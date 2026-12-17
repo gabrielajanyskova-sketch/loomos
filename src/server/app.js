@@ -11,6 +11,7 @@ import * as images from "./images.js";
 import * as alerts from "./alerts.js";
 import * as reviews from "./reviews.js";
 import * as heureka from "./heureka.js";
+import * as feeds from "./feeds.js";
 import * as withdrawal from "./withdrawal.js";
 import * as keychain from "./keychain.js";
 
@@ -29,6 +30,8 @@ const routes = {
   "GET /api/reviews": reviews.forProduct,
   "GET /api/config": heureka.config,
   "GET /api/feed/heureka.xml": heureka.feed,
+  "GET /api/feed/zbozi.xml": feeds.zbozi,
+  "GET /api/feed/google.xml": feeds.google,
   "GET /api/reviews/pending": reviews.pending,
   "POST /api/reviews": reviews.create,
 

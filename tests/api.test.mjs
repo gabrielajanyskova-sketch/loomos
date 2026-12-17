@@ -1218,6 +1218,29 @@ test("Heureka: product feed and Ověřeno zákazníky order log with opt-out", a
   assert.match(xmlText, /<PRICE_VAT>349<\/PRICE_VAT>/);
   assert.match(xmlText, /<ITEM_ID>lapac-slunce-kocicka<\/ITEM_ID>/);
   assert.doesNotMatch(xmlText, /kokos-limetka/);
+  assert.match(
+    xmlText,
+    /<DELIVERY><DELIVERY_ID>ZASILKOVNA<\/DELIVERY_ID><DELIVERY_PRICE>109<\/DELIVERY_PRICE><\/DELIVERY>/,
+  );
+
+  const zbozi = await fetch(`${shop.url}/api/feed/zbozi.xml`);
+  assert.equal(zbozi.status, 200);
+  const zboziText = await zbozi.text();
+  assert.match(zboziText, /xmlns="http:\/\/www.zbozi.cz\/ns\/offer\/1.0"/);
+  assert.match(zboziText, /<ITEM_ID>morska-sul-paculi-mala<\/ITEM_ID>/);
+  assert.match(zboziText, /<DELIVERY_ID>CESKA_POSTA_BALIKOVNA<\/DELIVERY_ID>/);
+  assert.doesNotMatch(zboziText, /kokos-limetka/);
+
+  const google = await fetch(`${shop.url}/api/feed/google.xml`);
+  assert.equal(google.status, 200);
+  const googleText = await google.text();
+  assert.match(googleText, /<g:id>morska-sul-paculi-mala<\/g:id>/);
+  assert.match(googleText, /<g:price>349.00 CZK<\/g:price>/);
+  assert.match(
+    googleText,
+    /<g:availability>(in|out_of)_stock<\/g:availability>/,
+  );
+  assert.doesNotMatch(googleText, /kokos-limetka/);
 
   assert.equal((await client(shop.url)("/api/config")).body.heureka, false);
   const live = await startShop({
