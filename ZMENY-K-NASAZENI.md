@@ -7,6 +7,7 @@ Poslední hromadné nasazení: 17. 12. 2026 (technické SEO a feedy, pull reques
 Čeká na nasazení:
 
 - Úvodní stránka: nový nadpis a tři rovnocenné vstupy (dárky se jménem, lapače slunce, svíčky); odstraněna nabídka „Polepy a potisky – připravuji“ z úvodu, patičky, FAQ a popisů.
+- Písmo nadpisů: EB Garamond místo Cormorant Garamond (háčky a čárky sedí u písmen, soubor 27 kB místo 95 kB). Etikety svíček v Dílničce mají písmo beze změny.
 
 Ke kontrole majitelkou:
 

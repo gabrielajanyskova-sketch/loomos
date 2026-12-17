@@ -13,6 +13,20 @@
   font-display: swap;
 }
 @font-face {
+  font-family: "EB Garamond";
+  src: url("/assets/fonts/eb-garamond.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "EB Garamond";
+  src: url("/assets/fonts/eb-garamond-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
   font-family: "DM Sans";
   src: url("/assets/fonts/dm-sans.woff2") format("woff2");
   font-weight: 100 1000;
@@ -1656,15 +1670,15 @@ th {
 h1,
 h2,
 h3 {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-weight: 500;
-  letter-spacing: -0.025em;
+  font-family: "EB Garamond", Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.015em;
 }
 em {
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: "EB Garamond", Georgia, serif;
 }
 .hero h1 {
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1;
   font-size: clamp(58px, 6.5vw, 96px);
 }
@@ -1674,10 +1688,10 @@ em {
   gap: 9px;
 }
 .product-title-row :is(h2, h3) {
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: "EB Garamond", Georgia, serif;
   font-size: 29px;
   line-height: 1.12;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: -0.01em;
 }
 .product-title-row .price {
@@ -1826,7 +1840,8 @@ em {
   margin-top: 25px;
 }
 
-/* Approved direction C: readable Lora UI, with existing Cormorant headings. */
+/* Approved direction C: readable Lora UI with serif headings (EB Garamond: Czech accents sit
+   close to the letters; candle labels keep Cormorant Garamond). */
 @font-face {
   font-family: "Lora";
   src: url("/assets/fonts/lora.woff2") format("woff2");
