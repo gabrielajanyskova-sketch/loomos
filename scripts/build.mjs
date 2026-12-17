@@ -262,6 +262,22 @@ const git = (...args) => {
     return "";
   }
 };
+// Cloudflare Pages builds from a shallow clone: fetch the history there first (a few
+// seconds). If that fails, the sitemap is built without lastmod as before.
+if (
+  process.env.CF_PAGES === "1" &&
+  git("rev-parse", "--is-shallow-repository") === "true"
+)
+  try {
+    execFileSync("git", ["fetch", "--quiet", "--unshallow"], {
+      cwd: root,
+      stdio: "ignore",
+      timeout: 60_000,
+      env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+    });
+  } catch {
+    console.log("Sitemap: Git history unavailable, lastmod left out.");
+  }
 const fullHistory = git("rev-parse", "--is-shallow-repository") === "false";
 const lastChange = (...files) =>
   fullHistory

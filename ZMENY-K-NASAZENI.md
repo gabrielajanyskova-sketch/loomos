@@ -2,11 +2,11 @@
 
 Změny se sbírají v `claude/relaxed-pascal-yq0b8i` a nasadí se najednou (jeden build v Cloudflare), až to majitelka odsouhlasí. Po nasazení se seznam vymaže.
 
-Poslední hromadné nasazení: 10. 12. 2026 (etikety na dno: samostatná mezera mezi řadami).
+Poslední hromadné nasazení: 17. 12. 2026 (návštěvnost: technické SEO, feedy Zboží.cz a Google, pull request #58).
 
 Čeká na nasazení:
 
-- Návštěvnost (technické SEO): doprava a vracení v datech produktů, sitemap s datem změny a fotkami, robots.txt povoluje fotky z administrace a feedy, menší skripty na běžných stránkách, menší logo, 5min mezipaměť produktových stránek, nové feedy pro Zboží.cz a Google Merchant.
+- Sitemap: datum poslední změny i na Cloudflaru (sestavení si dotáhne historii Gitu).
 
 Ke kontrole majitelkou:
 
