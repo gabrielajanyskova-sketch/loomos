@@ -11,6 +11,7 @@ import {
   isSuncatcher,
 } from "../assets/js/catalog.mjs";
 import { builtinPhotos, esc } from "../assets/js/ui.mjs";
+import { returnPolicy, shippingDetails } from "../assets/js/merchant.mjs";
 
 export const ogImage = {
   path: "/assets/img/og-image.jpg",
@@ -267,6 +268,9 @@ export function metadata({
         highPrice: Math.max(...prices),
         offerCount: prices.length,
         seller: { "@id": organization["@id"] },
+        shippingDetails: shippingDetails(Math.min(...prices)),
+        // Made to the customer's specification: no return without reason (§ 1837 OZ).
+        hasMerchantReturnPolicy: returnPolicy(true),
       },
     });
     webPage["@type"] = "ItemPage";
@@ -470,7 +474,14 @@ export function metadata({
     .replace(/&/g, "\\u0026");
   return { title, description, canonical, robots, json, share };
 }
-export function renderHead({ meta, page, script, stylesheet, live = false }) {
+export function renderHead({
+  meta,
+  page,
+  script,
+  preload = [],
+  stylesheet,
+  live = false,
+}) {
   const privatePage = privatePages.has(page);
   const share = meta.share || pageImage(page);
   const image = new URL(share.path, meta.canonical).href;
@@ -484,7 +495,7 @@ export function renderHead({ meta, page, script, stylesheet, live = false }) {
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/img/favicon-180.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/lora.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
 ${page === "home" ? '<link rel="preload" as="image" href="/assets/img/klicenka-valentynka-bocni.webp" fetchpriority="high">' : ""}
-<link rel="stylesheet" href="${stylesheet}"><script type="module" src="${script}"></script>
+<link rel="stylesheet" href="${stylesheet}"><script type="module" src="${script}"></script>${preload.map((chunk) => `<link rel="modulepreload" href="${chunk}">`).join("")}
 ${privatePage ? "" : `<script type="application/ld+json">${meta.json}</script>`}
 </head>`;
 }
