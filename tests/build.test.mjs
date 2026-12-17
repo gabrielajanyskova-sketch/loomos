@@ -16,15 +16,18 @@ execFileSync(process.execPath, ["scripts/build.mjs"], {
 });
 const read = (file) =>
   readFileSync(new URL("../dist/" + file, import.meta.url), "utf8");
-test("public build promotes 3D and preserves all seven selectable candle cards in the candle shop", () => {
+test("home presents gifts, sun catchers and candles equally and preserves all seven selectable candle cards in the candle shop", () => {
   const home = read("index.html");
-  assert.match(home, /PERSONALIZOVANÝ 3D TISK/);
+  assert.match(home, /<h1>Dárky se jménem, duhy na okno/);
+  assert.match(home, /a&nbsp;vonné svíčky/);
   assert.match(home, /href="\/klicenka-na-prani"/);
-  assert.match(home, /Pastelkovníky se jménem/);
+  assert.match(home, /Pastelkovníky →/);
   assert.match(home, /href="\/pastelkovnik-na-prani"/);
   assert.match(read("pastelkovnik-na-prani.html"), /3 přihrádky 349 Kč/);
+  // Three equal entry points right under the hero; no unfinished offers.
+  assert.ok(home.indexOf('id="nabidka"') < home.indexOf('id="3d-tvorba"'));
   assert.ok(home.indexOf('id="3d-tvorba"') < home.indexOf('id="svicky"'));
-  assert.match(home, /id="polepy"/);
+  assert.doesNotMatch(home, /id="polepy"|Připravuji|Polepy/);
   assert.equal((home.match(/class="product-card[ "]/g) || []).length, 0);
   const candles = read("obchod.html");
   assert.equal((candles.match(/class="product-card[ "]/g) || []).length, 7);

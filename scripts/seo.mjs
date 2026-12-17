@@ -53,7 +53,7 @@ const privatePages = new Set([
   "review",
 ]);
 const titles = {
-  home: "LOOMOS | Personalizovaný 3D tisk, klíčenky a dárky na míru",
+  home: "LOOMOS | Dárky se jménem, lapače slunce a sójové svíčky",
   shop: "Sójové svíčky — vůně pro vaše chvíle, dvě velikosti | LOOMOS",
   wholesale: "Spolupráce a zakázková tvorba | LOOMOS",
   suncatchers: "Lapače slunce — duhové nálepky na okno | LOOMOS",

@@ -524,7 +524,6 @@ ${
 - [3D tisk na zakázku](${siteUrl}/3d-tisk-na-zakazku)
 - [Lapače slunce — duhové nálepky na okno](${siteUrl}/lapace-slunce)
 - [Lapač slunce na přání podle fotky](${siteUrl}/poptavka)
-- [Polepy a potisky — připravuji](${siteUrl}/#polepy)
 - [Sójové svíčky](${siteUrl}/obchod)
 - [Dárek pro ni](${siteUrl}/darek-pro-ni)
 - [Dárek pro něj](${siteUrl}/darek-pro-nej)

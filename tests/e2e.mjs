@@ -39,7 +39,7 @@ try {
   const requests = [];
   page.on("request", (r) => requests.push(r.url()));
   await page.goto(base);
-  assert.match(await page.locator("h1").textContent(), /Vaše nápady/);
+  assert.match(await page.locator("h1").textContent(), /Dárky se jménem/);
   const photos = await page
     .locator(".loomos-collection-media")
     .evaluateAll((els) =>
@@ -121,7 +121,7 @@ try {
   const noJs = await browser.newContext({ javaScriptEnabled: false });
   const plain = await noJs.newPage();
   await plain.goto(base);
-  assert.match(await plain.locator("h1").textContent(), /Vaše nápady/);
+  assert.match(await plain.locator("h1").textContent(), /Dárky se jménem/);
   assert.equal(await plain.locator(".loomos-collection").count(), 3);
   await plain.goto(base + "/obchod");
   assert.equal(await plain.locator(".product-card").count(), 7);
