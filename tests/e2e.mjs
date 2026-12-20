@@ -213,7 +213,7 @@ try {
     /klicenka-na-prani/,
   );
   await print.goto(base + "/3d-tisk");
-  await print.getByRole("link", { name: "Poslat poptávku" }).click();
+  await print.getByRole("link", { name: "Poslat soubor nebo nápad" }).click();
   assert.equal(
     await print.locator("#inquiry-form [name=type]").inputValue(),
     "3d-tisk",

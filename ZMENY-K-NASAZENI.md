@@ -2,12 +2,12 @@
 
 Změny se sbírají v `claude/relaxed-pascal-yq0b8i` a nasadí se najednou (jeden build v Cloudflare), až to majitelka odsouhlasí. Po nasazení se seznam vymaže.
 
-Poslední hromadné nasazení: 17. 12. 2026 (technické SEO a feedy, pull request #58; datum změny v sitemapě, pull request #59).
+Poslední hromadné nasazení: 17. 12. 2026 (technické SEO a feedy, pull request #58; datum změny v sitemapě, pull request #59; nová úvodní stránka a písmo EB Garamond, pull request #60).
 
 Čeká na nasazení:
 
-- Úvodní stránka: nový nadpis a tři rovnocenné vstupy (dárky se jménem, lapače slunce, svíčky); odstraněna nabídka „Polepy a potisky – připravuji“ z úvodu, patičky, FAQ a popisů.
-- Písmo nadpisů: EB Garamond místo Cormorant Garamond (háčky a čárky sedí u písmen, soubor 27 kB místo 95 kB). Etikety svíček v Dílničce mají písmo beze změny.
+- 3D tisk na zakázku: oddíl o vícebarevném tisku (Creality K1C s CFS a Snapmaker U1), zákazník může rovnou poslat soubor k tisku. Větší modely STL a OBJ prohlížeč před odesláním zabalí (gzip), v administraci se stáhnou rozbalené; e-mailem přijdou jako `.stl.gz`.
+- Úvodní stránka a stránka 3D tisku: výzva „Máte vlastní nápad nebo model?“ s odkazem na poslání souboru.
 
 Ke kontrole majitelkou:
 

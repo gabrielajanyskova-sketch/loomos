@@ -90,7 +90,7 @@ const descriptions = {
   print3d:
     "3D tisk LOOMOS: hotové výrobky i menší zakázková výroba z PLA, PETG, ABS, ASA nebo TPU, i vícebarevně — dárek se jménem, figurka, držák či náhradní díl.",
   "print3d-custom":
-    "Zakázkový 3D tisk ve Starojické Lhotě u Nového Jičína. Pošlete model nebo nápad, domluvíme materiál, cenu i termín. Doručení po celé ČR.",
+    "Zakázkový 3D tisk i ve více barvách u Nového Jičína. Pošlete soubor k tisku (STL, 3MF, OBJ) nebo nápad, domluvíme cenu i termín. Doručení po celé ČR.",
   keychain: `Dvoubarevná klíčenka s vlastním jménem, výběrem písma a velikosti. Od ${Math.min(...personalizedProducts.keychain.options.map((o) => o.price))} Kč.`,
   pencil: `3D tištěný pastelkovník na přání, výběr jména a dvou barev. ${personalizedProducts.pencil.options.map((o) => `${o.name} ${o.price} Kč`).join(", ")}.`,
   "gifts-her":

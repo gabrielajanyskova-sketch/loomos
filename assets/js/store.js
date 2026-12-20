@@ -502,9 +502,24 @@ async function prepareFile(file) {
         canvas.toBlob(resolve, "image/jpeg", 0.85),
       );
   }
+  // STL and OBJ models compress well: a larger one is gzipped here and unpacked on download.
+  // (3MF is a zip already.)
+  let gzip = false;
+  const model = /\.(stl|obj)$/i.test(file.name);
+  if (
+    model &&
+    blob.size > MAX_UPLOAD &&
+    blob.size <= 60_000_000 &&
+    "CompressionStream" in window
+  ) {
+    blob = await new Response(
+      file.stream().pipeThrough(new CompressionStream("gzip")),
+    ).blob();
+    gzip = true;
+  }
   if (blob.size > MAX_UPLOAD)
     throw new Error(
-      "Soubor je příliš velký (max. 1,4 MB). Pošlete prosím menší nebo mi ho pošlete e-mailem.",
+      "Soubor je příliš velký. Nahrajte ho prosím na Úschovnu nebo Google Disk a vložte sem odkaz.",
     );
   const data = await new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -512,6 +527,7 @@ async function prepareFile(file) {
     reader.onerror = reject;
     reader.readAsDataURL(blob);
   });
+  if (gzip) return { name: file.name, type: "", data, gzip };
   const name =
     blob.type === file.type
       ? file.name

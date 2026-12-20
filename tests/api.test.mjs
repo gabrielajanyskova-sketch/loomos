@@ -2,6 +2,7 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { gzipSync } from "node:zlib";
 import { client, startShop } from "./helpers/server.mjs";
 
 let shop;
@@ -1343,6 +1344,35 @@ test("3D printing on request: inquiry with a model file and a link", async () =>
     assert.match(mail.body.subject, /3D tisk na zakázku/);
     assert.match(mail.body.text, /printables\.com\/model\/123/);
     assert.equal(mail.body.attachments[0].filename, "cedulka.stl");
+
+    // A larger model arrives gzipped and downloads unpacked in the admin.
+    const model = "solid figurka\n" + "facet normal 0 0 1\n".repeat(20000);
+    const packed = gzipSync(Buffer.from(model)).toString("base64");
+    const notGzip = await call("/api/inquiry", {
+      ...base,
+      email: "tisk2@example.com",
+      file: { name: "figurka.stl", type: "", data: stl, gzip: true },
+    });
+    assert.equal(notGzip.status, 400);
+    const big = await call("/api/inquiry", {
+      ...base,
+      email: "tisk2@example.com",
+      file: { name: "figurka.stl", type: "", data: packed, gzip: true },
+    });
+    assert.equal(big.status, 201, JSON.stringify(big.body));
+    const bigMail = await waitFor(
+      () =>
+        own.mails.find((m) =>
+          m.body.attachments?.some((f) => f.filename === "figurka.stl.gz"),
+        ),
+      "gzipped model mail",
+    );
+    assert.match(bigMail.body.text, /rozbalenou ji stáhnete v administraci/);
+    const a = client(own.url);
+    await a("/api/admin/login", { password: own.env.ADMIN_PASSWORD });
+    const download = await a(`/api/admin/inquiry-file?id=${big.body.id}`);
+    assert.equal(download.status, 200);
+    assert.equal(Buffer.from(download.body).toString(), model);
   } finally {
     await own.stop();
   }

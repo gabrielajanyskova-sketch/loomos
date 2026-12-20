@@ -15,19 +15,22 @@
         <a href="/">Domů</a> / <a href="/3d-tisk">3D tisk</a> / Na zakázku
       </div>
       <h1>3D tisk <em>na zakázku.</em></h1>
+      <p class="lead">
+        Máte hotový model? Pošlete mi rovnou soubor k tisku (STL, 3MF, OBJ) nebo
+        odkaz na něj. Nemáte? Popište nápad a model vám připravím. Ozvu se s
+        návrhem a cenou, poptávka je nezávazná.
+      </p>
       <p>
-        Dárek se jménem, figurka, držák, cedulka, náhradní díl nebo vlastní
-        nápad. Napište mi, co potřebujete, a já se ozvu s návrhem a cenou.
-        Poptávka je nezávazná.
+        <a class="button" href="#inquiry-form">Poslat soubor nebo nápad →</a>
       </p>
 
       <section class="print3d-steps" aria-label="Jak to funguje">
         <article>
           <span class="suncatcher-step">01</span>
-          <h2>Popište nápad</h2>
+          <h2>Pošlete model nebo nápad</h2>
           <p>
-            Co to má být, přibližné rozměry, barva a počet kusů. Pošlete fotku,
-            nákres nebo hotový model (STL, 3MF, OBJ) či odkaz na něj.
+            Hotový model (STL, 3MF, OBJ) nebo odkaz na něj, případně fotku či
+            nákres. Napište barvy, přibližnou velikost a počet kusů.
           </p>
         </article>
         <article>
@@ -48,13 +51,29 @@
         </article>
       </section>
 
+      <h2 id="vicebarevny-tisk">Tisk ve <em>více barvách.</em></h2>
       <p>
-        Tisknu na tiskárně Creality K1C se systémem CFS-C, takže zvládnu
-        prakticky jakýkoli běžný materiál — PLA, PETG, ABS, ASA, pružné TPU i
-        plasty s uhlíkovými vlákny — a i
-        <strong>více barev v jednom výrobku</strong>. Jeden kus může mít zhruba
-        až 22 × 22 × 25 cm. Když si nebudete jistí materiálem, poradím, co se
-        pro váš účel hodí.
+        Postavičky, figurky, cedulky s barevným nápisem, magnetky nebo dárky,
+        kde má každá část svou barvu. Tisknu na dvou tiskárnách, které se skvěle
+        doplňují:
+      </p>
+      <ul>
+        <li>
+          <strong>Creality K1C se zásobníkem CFS</strong> — rychlý tisk až ve 4
+          barvách a s velkým výběrem materiálů: PLA, PETG, ABS, ASA, pružné TPU
+          i plasty s uhlíkovými vlákny.
+        </li>
+        <li>
+          <strong>Snapmaker U1</strong> — tiskárna se čtyřmi samostatnými
+          tiskovými hlavami. Barvy střídá bez dlouhého pročišťování, takže
+          vícebarevné modely mají čisté přechody a vzniká méně odpadu. Umí také
+          spojit různé materiály v jednom kusu, třeba pevné tělo s měkkými
+          částmi z TPU. Jeden kus může mít až 27 × 27 × 27 cm.
+        </li>
+      </ul>
+      <p>
+        Spolu tvoří opravdu krásné věci. Když si nebudete jistí barvami nebo
+        materiálem, poradím, co se pro váš účel hodí.
       </p>
 
       <p>
@@ -80,12 +99,29 @@
       <form id="inquiry-form" class="inquiry-form" novalidate>
         <input type="hidden" name="type" value="3d-tisk" />
         <label class="full"
+          >Soubor k tisku, fotka nebo nákres (nepovinné)<input
+            name="file"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/svg+xml,application/pdf,.stl,.3mf,.obj"
+          /><small class="muted"
+            >STL, 3MF, OBJ, obrázek nebo PDF. Velký model nahrajte na Úschovnu
+            či Google Disk a pošlete odkaz.</small
+          ></label
+        >
+        <label class="full"
+          >Odkaz na model (nepovinné)<input
+            name="link"
+            type="url"
+            maxlength="300"
+            placeholder="https://www.printables.com/… nebo odkaz na Úschovnu"
+        /></label>
+        <label class="full"
           >Co chcete vytisknout<textarea
             name="motif"
             rows="5"
             maxlength="3000"
             required
-            placeholder="Např. cedulka se jménem na dveře, držák na telefon, figurka podle fotky…"
+            placeholder="Např. figurka z přiloženého souboru ve 4 barvách, cedulka se jménem na dveře, držák na telefon…"
           ></textarea>
         </label>
         <label
@@ -107,30 +143,13 @@
           >Barva a materiál (nepovinné)<input
             name="material"
             maxlength="120"
-            placeholder="např. bílá a zlatá, PETG — nebo poradím"
+            placeholder="např. vícebarevně podle modelu, PLA — nebo poradím"
         /></label>
         <label
           >Kdy to potřebujete? (nepovinné)<input
             name="deadline"
             maxlength="120"
             placeholder="např. do konce měsíce"
-        /></label>
-        <label class="full"
-          >Fotka, nákres nebo 3D model (nepovinné)<input
-            name="file"
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/svg+xml,application/pdf,.stl,.3mf,.obj"
-          /><small class="muted"
-            >JPG, PNG, WebP, SVG, PDF nebo STL, 3MF, OBJ do 1,4 MB. Větší model
-            pošlete odkazem.</small
-          ></label
-        >
-        <label class="full"
-          >Odkaz na model (nepovinné)<input
-            name="link"
-            type="url"
-            maxlength="300"
-            placeholder="https://www.printables.com/…"
         /></label>
         <label
           >Jméno<input name="name" required maxlength="120" autocomplete="name"
