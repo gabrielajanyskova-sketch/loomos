@@ -32,6 +32,9 @@ const FILE_TYPES = {
 const MODEL_EXTENSIONS = ["stl", "3mf", "obj"];
 /** D1 stores at most ~2 MB per row; photos are resized in the browser before upload. */
 const MAX_FILE = 1_400_000;
+/** Larger 3D models arrive gzipped from the browser: stored as they are, unpacked only on download. */
+const GZIP = "application/gzip";
+const isGzip = (base64) => base64.startsWith("H4sI");
 
 export async function create(db, request, env, ctx) {
   assertSameOrigin(request);
@@ -77,10 +80,16 @@ export async function create(db, request, env, ctx) {
     if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64))
       fail(400, "Soubor se nepodařilo načíst.");
     if ((base64.length * 3) / 4 > MAX_FILE)
-      fail(413, "Soubor je příliš velký (max. 1,4 MB). Pošlete menší.");
+      fail(
+        413,
+        "Soubor je příliš velký. Pošlete ho prosím odkazem (např. přes Úschovnu nebo Google Disk).",
+      );
+    const packed = data.file.gzip === true;
+    if (packed && (!model || !isGzip(base64)))
+      fail(400, "Soubor se nepodařilo načíst.");
     file = {
       name,
-      type: model ? "application/octet-stream" : data.file.type,
+      type: packed ? GZIP : model ? "application/octet-stream" : data.file.type,
       data: base64,
     };
   }
@@ -114,13 +123,22 @@ export async function create(db, request, env, ctx) {
       title: "Nová individuální poptávka",
       key: `inquiry-shop-${row.id}`,
       replyTo: inquiry.email,
-      attachments: file ? [{ filename: file.name, content: file.data }] : [],
+      attachments: file
+        ? [
+            {
+              filename: file.type === GZIP ? `${file.name}.gz` : file.name,
+              content: file.data,
+            },
+          ]
+        : [],
       blocks: [
         `${inquiry.name}, ${inquiry.email}${inquiry.phone ? ", " + inquiry.phone : ""}`,
         rows,
         `Motiv a popis:\n${inquiry.motif}`,
         file
-          ? `Příloha: ${file.name}`
+          ? file.type === GZIP
+            ? `Příloha: ${file.name} (zabalená kvůli velikosti; rozbalenou ji stáhnete v administraci u poptávky)`
+            : `Příloha: ${file.name}`
           : "Bez přílohy. Odpovědět můžete přímo na tento e-mail.",
       ],
     }),
@@ -170,8 +188,11 @@ export async function file(db, request) {
     .first();
   if (!row?.file_data) fail(404, "Soubor nenalezen.");
   const bytes = Uint8Array.from(atob(row.file_data), (c) => c.charCodeAt(0));
+  // A gzipped model is sent as it is stored: the browser unpacks it, the Worker spends no CPU on it.
+  const packed = row.file_type === GZIP;
   // Always a download in a sandbox: an uploaded SVG must never run on the shop's origin.
   return binary(bytes, "application/octet-stream", {
+    ...(packed ? { "Content-Encoding": "gzip" } : {}),
     "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(row.file_name)}`,
     "Content-Security-Policy": "sandbox",
     "X-Content-Type-Options": "nosniff",

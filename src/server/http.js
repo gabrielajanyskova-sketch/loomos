@@ -30,6 +30,8 @@ export function json(data, status = 200, headers = {}) {
 export function binary(body, type, headers = {}) {
   return new Response(body, {
     headers: { "Content-Type": type, ...SECURITY_HEADERS, ...headers },
+    // A body that is already gzipped must reach the browser as it is.
+    ...(headers["Content-Encoding"] ? { encodeBody: "manual" } : {}),
   });
 }
 
