@@ -60,7 +60,7 @@ const titles = {
   "gifts-her": "Dárek pro ni — vonné svíčky pro ženy | LOOMOS",
   "gifts-him": "Dárek pro něj — pánské vonné svíčky | LOOMOS",
   inquiry: "Lapač slunce na přání s vaším motivem | LOOMOS",
-  print3d: "3D tisk — hotové výrobky i zakázková výroba | LOOMOS",
+  print3d: "3D tisk na míru – figurky, dárky a dekorace | LOOMOS",
   "print3d-custom": "3D tisk na zakázku – Nový Jičín a celá ČR | LOOMOS",
   keychain: "Klíčenka se jménem na přání | LOOMOS",
   pencil: "Pastelkovník se jménem na přání | LOOMOS",
@@ -88,9 +88,9 @@ const descriptions = {
   inquiry:
     "Lapač slunce na přání s vaším pejskem, kočičkou nebo jiným motivem podle fotky. Kruh 15 cm, od 299 Kč. Pošlete mi obrázek a já se ozvu s návrhem.",
   print3d:
-    "3D tisk LOOMOS: hotové výrobky i menší zakázková výroba z PLA, PETG, ABS, ASA nebo TPU, i vícebarevně — dárek se jménem, figurka, držák či náhradní díl.",
+    "3D tisk na míru až ve 4 barvách: figurky, postavičky, dekorace, dárky se jménem a praktické díly. Pošlete nápad, získejte návrh a cenovou nabídku.",
   "print3d-custom":
-    "Zakázkový 3D tisk i ve více barvách u Nového Jičína. Pošlete soubor k tisku (STL, 3MF, OBJ) nebo nápad, domluvíme cenu i termín. Doručení po celé ČR.",
+    "Zakázkový 3D tisk Nový Jičín a celá ČR: figurky, postavičky, dekorace i náhradní díly. Pošlete nápad nebo STL či 3MF, získáte návrh a cenu.",
   keychain: `Dvoubarevná klíčenka s vlastním jménem, výběrem písma a velikosti. Od ${Math.min(...personalizedProducts.keychain.options.map((o) => o.price))} Kč.`,
   pencil: `3D tištěný pastelkovník na přání, výběr jména a dvou barev. ${personalizedProducts.pencil.options.map((o) => `${o.name} ${o.price} Kč`).join(", ")}.`,
   "gifts-her":
