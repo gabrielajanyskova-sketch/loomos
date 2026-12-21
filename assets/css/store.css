@@ -4754,3 +4754,37 @@ a.loomos-collection:hover {
   object-fit: cover;
   aspect-ratio: 1.85;
 }
+
+/* Gallery of completed 3D prints — examples, not shop products. */
+.print3d-gallery {
+  max-width: 1120px;
+  margin-top: 48px;
+}
+.print3d-example {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 48px);
+  margin-top: 24px;
+  padding: clamp(16px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.print3d-example > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+.print3d-example-copy h3 {
+  margin: 0 0 12px;
+  font-size: clamp(24px, 3vw, 32px);
+}
+.print3d-example-copy p {
+  max-width: 440px;
+}
+@media (max-width: 640px) {
+  .print3d-example {
+    grid-template-columns: 1fr;
+  }
+}
