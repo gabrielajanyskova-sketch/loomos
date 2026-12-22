@@ -195,9 +195,10 @@ test("3D printing collection links to separate keychain and custom request pages
     collection.indexOf('id="konfigurator"') <
       collection.indexOf('id="hotove-vyrobky"'),
   );
+  // Keep the custom inquiry visible above the personalised product cards.
   assert.ok(
-    collection.indexOf('id="hotove-vyrobky"') <
-      collection.indexOf('id="poptavka"'),
+    collection.indexOf('id="poptavka"') <
+      collection.indexOf('id="konfigurator"'),
   );
   assert.match(
     collection,

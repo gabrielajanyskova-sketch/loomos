@@ -182,7 +182,7 @@ try {
       .evaluate((section) =>
         Boolean(
           section.compareDocumentPosition(document.querySelector("#poptavka")) &
-            Node.DOCUMENT_POSITION_FOLLOWING,
+            Node.DOCUMENT_POSITION_PRECEDING,
         ),
       ),
     true,
