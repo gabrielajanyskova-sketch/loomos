@@ -54,16 +54,16 @@ const privatePages = new Set([
 ]);
 const titles = {
   home: "LOOMOS | Dárky se jménem, lapače slunce a sójové svíčky",
-  shop: "Sójové svíčky — vůně pro vaše chvíle, dvě velikosti | LOOMOS",
+  shop: "Vonné sójové svíčky s dřevěným knotem | LOOMOS",
   wholesale: "Spolupráce a zakázková tvorba | LOOMOS",
-  suncatchers: "Lapače slunce — duhové nálepky na okno | LOOMOS",
+  suncatchers: "Duhové lapače slunce na okno – samolepky | LOOMOS",
   "gifts-her": "Dárek pro ni — vonné svíčky pro ženy | LOOMOS",
   "gifts-him": "Dárek pro něj — pánské vonné svíčky | LOOMOS",
   inquiry: "Lapač slunce na přání s vaším motivem | LOOMOS",
-  print3d: "3D tisk na míru – figurky, dárky a dekorace | LOOMOS",
-  "print3d-custom": "3D tisk na zakázku – Nový Jičín a celá ČR | LOOMOS",
-  keychain: "Klíčenka se jménem na přání | LOOMOS",
-  pencil: "Pastelkovník se jménem na přání | LOOMOS",
+  print3d: "3D tisk – personalizované dárky a dekorace | LOOMOS",
+  "print3d-custom": "3D tisk na zakázku Nový Jičín – figurky i díly | LOOMOS",
+  keychain: "Klíčenka s vlastním jménem na přání – 3D tisk | LOOMOS",
+  pencil: "Pastelkovník se jménem – stojánek na pastelky | LOOMOS",
   cart: "Váš košík | LOOMOS",
   checkout: "Dokončení objednávky | LOOMOS",
   admin: "Administrace | LOOMOS",
@@ -84,21 +84,21 @@ const descriptions = {
   blog: "Blog LOOMOS: jak pečovat o sójové svíčky s dřevěným knotem, nejčastější chyby a jak je opravit, tipy a nahlédnutí do dílny.",
   safety:
     "Z čeho jsou svíčky LOOMOS, jaké vonné oleje používám, co znamenají látky a varování na etiketě a jak svíčku používat bezpečně.",
-  shop: "Vyberte si z vůní ručně vyráběných sójových svíček LOOMOS. Malá i velká varianta, čiré sklo a dřevěný knot. Registrovaní mají 5 % slevu.",
+  shop: "Ručně vyráběné vonné sójové svíčky ve skle s praskajícím dřevěným knotem. Vyberte si vůni i velikost. Česká výroba LOOMOS.",
   inquiry:
     "Lapač slunce na přání s vaším pejskem, kočičkou nebo jiným motivem podle fotky. Kruh 15 cm, od 299 Kč. Pošlete mi obrázek a já se ozvu s návrhem.",
   print3d:
-    "3D tisk na míru až ve 4 barvách: figurky, postavičky, dekorace, dárky se jménem a praktické díly. Pošlete nápad, získejte návrh a cenovou nabídku.",
+    "Personalizované dárky z 3D tisku: klíčenky se jménem, pastelkovníky, figurky a dekorace. Vyberte vlastní provedení nebo poptejte tisk na míru.",
   "print3d-custom":
-    "Zakázkový 3D tisk Nový Jičín a celá ČR: figurky, postavičky, dekorace i náhradní díly. Pošlete nápad nebo STL či 3MF, získáte návrh a cenu.",
-  keychain: `Dvoubarevná klíčenka s vlastním jménem, výběrem písma a velikosti. Od ${Math.min(...personalizedProducts.keychain.options.map((o) => o.price))} Kč.`,
-  pencil: `3D tištěný pastelkovník na přání, výběr jména a dvou barev. ${personalizedProducts.pencil.options.map((o) => `${o.name} ${o.price} Kč`).join(", ")}.`,
+    "Zakázkový 3D tisk u Nového Jičína, zasílám po celé ČR. Figurky, dekorace i náhradní díly až ve 4 barvách. Pošlete fotku, model či nápad a zjistěte cenu.",
+  keychain: `Navrhněte si klíčenku na klíče, batoh či aktovku. Vlastní jméno, písmo, dvě barvy a náhled před objednáním. Od ${Math.min(...personalizedProducts.keychain.options.map((o) => o.price))} Kč.`,
+  pencil: `Stojánek na pastelky, tužky a fixy s vlastním jménem. Vyberte dvě barvy a počet přihrádek. ${personalizedProducts.pencil.options.map((o) => `${o.name} ${o.price} Kč`).join(", ")}.`,
   "gifts-her":
     "Tip na dárek pro ni: ručně vyráběné sójové svíčky s vanilkovými, květinovými i svěžími vůněmi. Pro ženu, přítelkyni i mámu k Vánocům nebo narozeninám.",
   "gifts-him":
     "Tip na dárek pro něj: pánské sójové svíčky s dřevěným knotem — cedr, pačuli, ambra, mořské tóny. Pro muže, přítele i tátu k Vánocům nebo narozeninám.",
   suncatchers:
-    "Lapače slunce LOOMOS: nálepky na okno z hranolové fólie, které ze slunečních paprsků vykouzlí duhy na stěnách i podlaze. Jak fungují, kam je nalepit a nabídka.",
+    "Duhová samolepka na okno neboli lapač slunce. Vyberte motiv ze speciální fólie, která v přímém slunci vytváří barevné duhy. Bez lepidla.",
   wholesale:
     "Máte zájem o spolupráci s LOOMOS nebo vlastní nápad? Napište mi a domluvíme se osobně.",
   terms:
@@ -142,7 +142,7 @@ export function metadata({
   const path = publicPath(file);
   const canonical = new URL(path, siteUrl).href;
   const title = product
-    ? `${product.name} — ${isCandle(product) ? "sójová svíčka" : isPrint3d(product) ? "3D tisk" : "lapač slunce"} | LOOMOS`
+    ? `${product.name} — ${isCandle(product) ? "vonná sójová svíčka" : isPrint3d(product) ? "3D tisk" : "lapač slunce na okno"} | LOOMOS`
     : post
       ? `${post.title} | LOOMOS`
       : titles[page];

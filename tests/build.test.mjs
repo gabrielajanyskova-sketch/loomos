@@ -195,9 +195,10 @@ test("3D printing collection links to separate keychain and custom request pages
     collection.indexOf('id="konfigurator"') <
       collection.indexOf('id="hotove-vyrobky"'),
   );
+  // Keep the custom inquiry visible above the personalised product cards.
   assert.ok(
-    collection.indexOf('id="hotove-vyrobky"') <
-      collection.indexOf('id="poptavka"'),
+    collection.indexOf('id="poptavka"') <
+      collection.indexOf('id="konfigurator"'),
   );
   assert.match(
     collection,
@@ -381,4 +382,31 @@ test("ordinary pages do not load the configurator libraries", () => {
   assert.ok(scripts.length > 1, "entry and preloaded chunks");
   for (const file of scripts)
     assert.doesNotMatch(read(file.slice(1)), /ClipperLib|opentype/, file);
+});
+
+test("shop and personalised pages use distinct search-friendly titles and visible copy", () => {
+  const titles = [
+    ["obchod.html", "Vonné sójové svíčky s dřevěným knotem"],
+    ["lapace-slunce.html", "Duhové lapače slunce na okno"],
+    ["3d-tisk.html", "3D tisk – personalizované dárky"],
+    ["3d-tisk-na-zakazku.html", "3D tisk na zakázku Nový Jičín"],
+    ["klicenka-na-prani.html", "Klíčenka s vlastním jménem"],
+    [
+      "pastelkovnik-na-prani.html",
+      "Pastelkovník se jménem – stojánek na pastelky",
+    ],
+  ];
+  for (const [file, title] of titles) {
+    const html = read(file);
+    assert.ok(html.includes("<title>" + title), file);
+    assert.ok(html.includes('name="description"'), file);
+  }
+  assert.match(
+    read("3d-tisk-na-zakazku.html"),
+    /Kolik stojí 3D tisk na zakázku\?/,
+  );
+  assert.match(
+    read("pastelkovnik-na-prani.html"),
+    /stojánek na pastelky, tužky a fixy/,
+  );
 });
