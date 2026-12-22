@@ -382,3 +382,30 @@ test("ordinary pages do not load the configurator libraries", () => {
   for (const file of scripts)
     assert.doesNotMatch(read(file.slice(1)), /ClipperLib|opentype/, file);
 });
+
+test("shop and personalised pages use distinct search-friendly titles and visible copy", () => {
+  const titles = [
+    ["obchod.html", "Vonné sójové svíčky s dřevěným knotem"],
+    ["lapace-slunce.html", "Duhové lapače slunce na okno"],
+    ["3d-tisk.html", "3D tisk – personalizované dárky"],
+    ["3d-tisk-na-zakazku.html", "3D tisk na zakázku Nový Jičín"],
+    ["klicenka-na-prani.html", "Klíčenka s vlastním jménem"],
+    [
+      "pastelkovnik-na-prani.html",
+      "Pastelkovník se jménem – stojánek na pastelky",
+    ],
+  ];
+  for (const [file, title] of titles) {
+    const html = read(file);
+    assert.ok(html.includes("<title>" + title), file);
+    assert.ok(html.includes('name="description"'), file);
+  }
+  assert.match(
+    read("3d-tisk-na-zakazku.html"),
+    /Kolik stojí 3D tisk na zakázku\?/,
+  );
+  assert.match(
+    read("pastelkovnik-na-prani.html"),
+    /stojánek na pastelky, tužky a fixy/,
+  );
+});
